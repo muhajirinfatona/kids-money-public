@@ -61,3 +61,13 @@ Fitur yang tersedia:
 - Saldo tiga wallet (`spend`, `save`, `share`) dan transaksi income/expense.
 - CRUD awal misi serta target tabungan.
 - Mode anak untuk melihat saldo dan misi tanpa akses pengelolaan orang tua.
+
+## Perbaikan schema dan deployment backend
+
+Kontrak data Flutter menggunakan `wallet_type` pada tabel `wallets` dan `transactions`, serta `reward_amount` pada tabel `tasks`. Untuk instalasi baru, gunakan `supabase/schema.sql`. Untuk project Supabase yang sudah pernah dibuat, jalankan migration berikut terlebih dahulu melalui Supabase SQL Editor atau sistem migration resmi:
+
+```text
+supabase/20261218_schema_alignment.sql
+```
+
+Migration tersebut memindahkan data dari kolom legacy `wallet` dan `reward` bila kolom tersebut masih ada, lalu membuat fungsi `record_transaction` yang memperbarui transaksi dan saldo secara atomik. Setelah migration berhasil, uji register, tambah anak, income, expense, misi, target, logout, dan login ulang sebelum membuat release production.

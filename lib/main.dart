@@ -95,9 +95,27 @@ class _ParentContent extends StatelessWidget {
   Widget _goals(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Target tabungan', style: Theme.of(context).textTheme.titleLarge), IconButton(onPressed: () => _goal(context), icon: const Icon(Icons.add))]), ...(state.goals[state.selectedChildId] ?? const <SavingsGoal>[]).map((g) => Card(child: ListTile(title: Text(g.title), subtitle: LinearProgressIndicator(value: g.progress), trailing: Text('${AppFormat.rupiah(g.current)} / ${AppFormat.rupiah(g.target)}'))))]);
   Widget _card(String title, String value, IconData icon) => Card(child: ListTile(leading: Icon(icon, color: AppTheme.green), title: Text(title), subtitle: Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppTheme.green))));
   Widget _stat(String title, int value, Color color) => Expanded(child: Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(children: [Icon(Icons.circle, color: color, size: 12), Text(title, style: const TextStyle(fontSize: 11)), Text(AppFormat.rupiah(value), style: const TextStyle(fontWeight: FontWeight.bold))]))));
-  Future<void> _transaction(BuildContext c) async { final r = await _form(c, 'Catat Transaksi', ['Deskripsi', 'Nominal', 'Dompet spend/save/share', 'income/expense']); if (r != null) await state.addTransaction(description: r[0], amount: int.tryParse(r[1]) ?? 0, wallet: WalletType.values.firstWhere((x) => x.name == r[2], orElse: () => WalletType.save), type: r[3] == 'expense' ? TransactionType.expense : TransactionType.income); }
-  Future<void> _task(BuildContext c) async { final r = await _form(c, 'Buat Misi', ['Judul misi', 'Imbalan']); if (r != null) await state.addTask(r[0], int.tryParse(r[1]) ?? 0); }
-  Future<void> _goal(BuildContext c) async { final r = await _form(c, 'Buat Target', ['Nama target', 'Nominal target']); if (r != null) await state.addGoal(r[0], int.tryParse(r[1]) ?? 0); }
+  Future<void> _transaction(BuildContext c) async {
+    final r = await _form(c, 'Catat Transaksi', ['Deskripsi', 'Nominal', 'Dompet spend/save/share', 'income/expense']);
+    if (r == null) return;
+    try {
+      await state.addTransaction(description: r[0], amount: int.tryParse(r[1]) ?? 0, wallet: WalletType.values.firstWhere((x) => x.name == r[2], orElse: () => WalletType.save), type: r[3] == 'expense' ? TransactionType.expense : TransactionType.income);
+    } catch (e) {
+      if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Bad state: ', '').replaceFirst('Invalid argument(s): ', ''))));
+    }
+  }
+  Future<void> _task(BuildContext c) async {
+    final r = await _form(c, 'Buat Misi', ['Judul misi', 'Imbalan']);
+    if (r == null) return;
+    try { await state.addTask(r[0], int.tryParse(r[1]) ?? 0); }
+    catch (e) { if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Invalid argument(s): ', '')))); }
+  }
+  Future<void> _goal(BuildContext c) async {
+    final r = await _form(c, 'Buat Target', ['Nama target', 'Nominal target']);
+    if (r == null) return;
+    try { await state.addGoal(r[0], int.tryParse(r[1]) ?? 0); }
+    catch (e) { if (c.mounted) ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Invalid argument(s): ', '')))); }
+  }
 }
 
 class ChildPage extends StatelessWidget {

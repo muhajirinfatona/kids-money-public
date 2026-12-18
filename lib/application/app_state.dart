@@ -66,6 +66,10 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> addTransaction({required String description, required int amount, required WalletType wallet, required TransactionType type}) async {
+    final cleanDescription = description.trim();
+    if (cleanDescription.isEmpty || cleanDescription.length > 240) {
+      throw ArgumentError('Deskripsi wajib diisi dan maksimal 240 karakter.');
+    }
     if (amount <= 0) throw ArgumentError('Nominal harus lebih besar dari nol.');
     final current = selectedBalance;
     final delta = type == TransactionType.income ? amount : -amount;
@@ -77,28 +81,36 @@ class AppState extends ChangeNotifier {
     if (type == TransactionType.expense && walletBalance < amount) {
       throw StateError('Saldo ${wallet.name} tidak mencukupi.');
     }
-    if (data != null && isSignedIn) await data!.addTransaction(childId: selectedChildId, description: description, amount: amount, wallet: wallet, type: type);
+    if (data != null && isSignedIn) {
+      await data!.addTransaction(childId: selectedChildId, description: cleanDescription, amount: amount, wallet: wallet, type: type);
+    }
     balances[selectedChildId] = switch (wallet) {
       WalletType.spend => current.copyWith(spend: current.spend + delta),
       WalletType.save => current.copyWith(save: current.save + delta),
       WalletType.share => current.copyWith(share: current.share + delta),
     };
-    final transaction = MoneyTransaction(id: DateTime.now().toIso8601String(), description: description, amount: amount, type: type, wallet: wallet);
+    final transaction = MoneyTransaction(id: DateTime.now().toIso8601String(), description: cleanDescription, amount: amount, type: type, wallet: wallet);
     transactions[selectedChildId] = [transaction, ...(transactions[selectedChildId] ?? const [])];
     notifyListeners();
   }
 
   Future<void> addTask(String title, int reward) async {
-    final task = MoneyTask(id: DateTime.now().toIso8601String(), title: title, reward: reward, status: TaskStatus.active);
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty || cleanTitle.length > 120) throw ArgumentError('Judul misi wajib diisi dan maksimal 120 karakter.');
+    if (reward <= 0) throw ArgumentError('Imbalan harus lebih besar dari nol.');
+    if (data != null && isSignedIn) await data!.createTask(childId: selectedChildId, title: cleanTitle, reward: reward);
+    final task = MoneyTask(id: DateTime.now().toIso8601String(), title: cleanTitle, reward: reward, status: TaskStatus.active);
     tasks[selectedChildId] = [task, ...(tasks[selectedChildId] ?? const [])];
-    if (data != null && isSignedIn) await data!.createTask(childId: selectedChildId, title: title, reward: reward);
     notifyListeners();
   }
 
   Future<void> addGoal(String title, int target) async {
-    final goal = SavingsGoal(id: DateTime.now().toIso8601String(), title: title, current: 0, target: target);
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty || cleanTitle.length > 120) throw ArgumentError('Nama target wajib diisi dan maksimal 120 karakter.');
+    if (target <= 0) throw ArgumentError('Nominal target harus lebih besar dari nol.');
+    if (data != null && isSignedIn) await data!.createGoal(childId: selectedChildId, title: cleanTitle, target: target);
+    final goal = SavingsGoal(id: DateTime.now().toIso8601String(), title: cleanTitle, current: 0, target: target);
     goals[selectedChildId] = [goal, ...(goals[selectedChildId] ?? const [])];
-    if (data != null && isSignedIn) await data!.createGoal(childId: selectedChildId, title: title, target: target);
     notifyListeners();
   }
 
