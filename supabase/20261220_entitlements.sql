@@ -1,8 +1,8 @@
--- Kids Money monetization foundation: server-side trial and lifetime entitlement.
+-- Kids Money monetization foundation: direct one-time sales via Lynk.id.
 create table if not exists public.entitlements (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  status text not null default 'trialing' check (status in ('trialing', 'premium', 'expired', 'revoked')),
-  trial_started_at timestamptz not null default now(),
+  status text not null default 'expired' check (status in ('trialing', 'premium', 'expired', 'revoked')),
+  trial_started_at timestamptz,
   premium_granted_at timestamptz,
   purchase_ref text,
   created_at timestamptz not null default now(),
@@ -15,8 +15,8 @@ create policy "users read own entitlement" on public.entitlements
   for select using (user_id = auth.uid());
 
 drop policy if exists "users create own trial" on public.entitlements;
-create policy "users create own trial" on public.entitlements
-  for insert with check (user_id = auth.uid() and status = 'trialing');
+create policy "users create own entitlement" on public.entitlements
+  for insert with check (user_id = auth.uid() and status = 'expired');
 
 create or replace function public.get_or_create_entitlement()
 returns public.entitlements
@@ -28,16 +28,10 @@ declare
   result public.entitlements;
 begin
   if auth.uid() is null then raise exception 'login_required'; end if;
-  insert into public.entitlements(user_id)
-  values (auth.uid())
+  insert into public.entitlements(user_id, status)
+  values (auth.uid(), 'expired')
   on conflict (user_id) do nothing;
   select * into result from public.entitlements where user_id = auth.uid();
-  if result.status = 'trialing' and result.trial_started_at + interval '3 days' <= now() then
-    update public.entitlements
-    set status = 'expired', updated_at = now()
-    where user_id = auth.uid() and status = 'trialing'
-    returning * into result;
-  end if;
   return result;
 end;
 $$;

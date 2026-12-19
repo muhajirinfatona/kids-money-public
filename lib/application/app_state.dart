@@ -24,7 +24,6 @@ class AppState extends ChangeNotifier {
   bool loading = false;
   String? error;
   String entitlementStatus = 'trialing';
-  DateTime? trialStartedAt;
   DateTime? premiumGrantedAt;
   UserMode mode = UserMode.parent;
   int parentTab = 0;
@@ -39,13 +38,8 @@ class AppState extends ChangeNotifier {
   bool get isConfigured => _client != null;
   bool get isSignedIn => _session != null;
   bool get isPremium => entitlementStatus == 'premium';
-  int get trialDaysRemaining {
-    if (trialStartedAt == null || isPremium) return 0;
-    final remaining = trialStartedAt!.add(const Duration(days: 3)).difference(DateTime.now()).inHours;
-    return remaining <= 0 ? 0 : (remaining / 24).ceil();
-  }
-  bool get hasAccess => isPremium || (entitlementStatus == 'trialing' && trialDaysRemaining > 0);
-  String get accessLabel => isPremium ? 'Premium selamanya' : hasAccess ? 'Trial gratis tersisa $trialDaysRemaining hari' : 'Trial berakhir';
+  bool get hasAccess => isPremium;
+  String get accessLabel => isPremium ? 'Premium aktif selamanya' : 'Premium belum diaktifkan';
   ChildProfile get selectedChild => children.firstWhere((item) => item.id == selectedChildId, orElse: () => children.first);
   WalletBalance get selectedBalance => balances[selectedChildId] ?? const WalletBalance();
   SavingsGoal? get selectedGoal => (goals[selectedChildId] ?? const <SavingsGoal>[]).firstOrNull;
@@ -56,7 +50,6 @@ class AppState extends ChangeNotifier {
     try {
       final access = await data!.entitlement();
       entitlementStatus = access['status'] as String? ?? 'trialing';
-      trialStartedAt = DateTime.tryParse(access['trial_started_at']?.toString() ?? '');
       premiumGrantedAt = DateTime.tryParse(access['premium_granted_at']?.toString() ?? '');
       children = await data!.children();
       if (children.isNotEmpty) selectedChildId = children.first.id;
@@ -72,7 +65,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> signIn(String email, String password) async { await auth!.signIn(email, password); }
   Future<void> signUp(String email, String password, String name) async { await auth!.signUp(email, password, name); }
-  Future<void> signOut() async { await auth?.signOut(); mode = UserMode.parent; entitlementStatus = 'trialing'; trialStartedAt = null; premiumGrantedAt = null; notifyListeners(); }
+  Future<void> signOut() async { await auth?.signOut(); mode = UserMode.parent; entitlementStatus = 'expired'; premiumGrantedAt = null; notifyListeners(); }
 
   Future<void> addChild(String name, String age, String avatar) async {
     if (data != null && isSignedIn) { final child = await data!.createChild(name: name, age: age, avatar: avatar); children = [...children, child]; balances[child.id] = const WalletBalance(); selectedChildId = child.id; }

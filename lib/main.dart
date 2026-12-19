@@ -92,7 +92,7 @@ class _AccessBanner extends StatelessWidget {
       child: ListTile(
         leading: Icon(active ? Icons.verified : Icons.lock_clock, color: active ? Colors.green : Colors.orange),
         title: Text(state.accessLabel, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(active ? 'Akses premium akan tersedia setelah aktivasi pembelian.' : 'Aktifkan Premium untuk melanjutkan penggunaan fitur lengkap.'),
+        subtitle: Text(active ? 'Akses premium lifetime aktif.' : 'Beli Premium melalui Lynk.id lalu lakukan aktivasi akun.'),
         trailing: active ? null : const Icon(Icons.arrow_forward),
       ),
     );
