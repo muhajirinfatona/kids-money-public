@@ -48,9 +48,6 @@ class AppState extends ChangeNotifier {
     if (data == null || !isSignedIn) return;
     loading = true; error = null; notifyListeners();
     try {
-      final access = await data!.entitlement();
-      entitlementStatus = access['status'] as String? ?? 'trialing';
-      premiumGrantedAt = DateTime.tryParse(access['premium_granted_at']?.toString() ?? '');
       children = await data!.children();
       if (children.isNotEmpty) selectedChildId = children.first.id;
       for (final child in children) {
