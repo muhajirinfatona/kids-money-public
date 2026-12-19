@@ -76,7 +76,27 @@ class HomePage extends StatelessWidget {
 class ParentPage extends StatelessWidget {
   const ParentPage({required this.state, super.key}); final AppState state;
   static const tabs = ['Dashboard', 'Anak', 'Transaksi', 'Misi', 'Target'];
-  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Kids Money'), actions: [IconButton(onPressed: () => state.signOut(), icon: const Icon(Icons.logout)), FilledButton.icon(onPressed: state.enterChildMode, icon: const Icon(Icons.games, size: 18), label: const Text('Mode Anak'))]), body: Column(children: [SizedBox(height: 54, child: ListView.builder(scrollDirection: Axis.horizontal, itemCount: tabs.length, itemBuilder: (_, i) => ChoiceChip(label: Text(tabs[i]), selected: state.parentTab == i, onSelected: (_) { state.parentTab = i; state.notifyListeners(); }))), Expanded(child: RefreshIndicator(onRefresh: state.load, child: ListView(padding: const EdgeInsets.all(16), children: [_ChildPicker(state: state), const SizedBox(height: 16), _ParentContent(state: state)]))) ]));
+  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Kids Money'), actions: [IconButton(onPressed: () => state.signOut(), icon: const Icon(Icons.logout)), FilledButton.icon(onPressed: state.enterChildMode, icon: const Icon(Icons.games, size: 18), label: const Text('Mode Anak'))]), body: Column(children: [SizedBox(height: 54, child: ListView.builder(scrollDirection: Axis.horizontal, itemCount: tabs.length, itemBuilder: (_, i) => ChoiceChip(label: Text(tabs[i]), selected: state.parentTab == i, onSelected: (_) { state.parentTab = i; state.notifyListeners(); }))), Expanded(child: RefreshIndicator(onRefresh: state.load, child: ListView(padding: const EdgeInsets.all(16), children: [_AccessBanner(state: state), _ChildPicker(state: state), const SizedBox(height: 16), _ParentContent(state: state)]))) ]));
+}
+
+class _AccessBanner extends StatelessWidget {
+  const _AccessBanner({required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!state.isConfigured || !state.isSignedIn) return const SizedBox.shrink();
+    final active = state.hasAccess;
+    return Card(
+      color: active ? Colors.green.shade50 : Colors.orange.shade50,
+      child: ListTile(
+        leading: Icon(active ? Icons.verified : Icons.lock_clock, color: active ? Colors.green : Colors.orange),
+        title: Text(state.accessLabel, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(active ? 'Akses premium akan tersedia setelah aktivasi pembelian.' : 'Aktifkan Premium untuk melanjutkan penggunaan fitur lengkap.'),
+        trailing: active ? null : const Icon(Icons.arrow_forward),
+      ),
+    );
+  }
 }
 
 class _ChildPicker extends StatelessWidget {

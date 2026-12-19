@@ -5,6 +5,11 @@ class MoneyRepository {
   MoneyRepository(this.client);
   final SupabaseClient client;
 
+  Future<Map<String, dynamic>> entitlement() async {
+    final row = await client.rpc('get_or_create_entitlement');
+    return Map<String, dynamic>.from(row as Map);
+  }
+
   Future<List<ChildProfile>> children() async => (await client.from('children').select('id,name,age_group,avatar').order('created_at')).map((r) => ChildProfile.fromMap(Map<String, dynamic>.from(r))).toList();
 
   Future<ChildProfile> createChild({required String name, required String age, required String avatar}) async {
