@@ -45,6 +45,7 @@ class SavingsGoal {
   final int current;
   final int target;
   double get progress => target == 0 ? 0 : (current / target).clamp(0, 1).toDouble();
+  SavingsGoal copyWith({int? current}) => SavingsGoal(id: id, title: title, current: current ?? this.current, target: target);
 
   factory SavingsGoal.fromMap(Map<String, dynamic> map) => SavingsGoal(
         id: map['id'].toString(),
@@ -77,6 +78,7 @@ class MoneyTask {
   final String title;
   final int reward;
   final TaskStatus status;
+  MoneyTask copyWith({TaskStatus? status}) => MoneyTask(id: id, title: title, reward: reward, status: status ?? this.status);
 
   factory MoneyTask.fromMap(Map<String, dynamic> map) => MoneyTask(
         id: map['id'].toString(),
