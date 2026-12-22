@@ -17,6 +17,7 @@ class AppState extends ChangeNotifier {
   final SupabaseClient? _client; final AuthRepository? auth; final MoneyRepository? data;
   final _secureStorage = const FlutterSecureStorage();
   Session? _session; bool loading = false; String? error; bool pinConfigured = false; bool pinLoaded = false;
+  bool onboardingLoaded = false; bool onboardingCompleted = false;
   String entitlementStatus = 'expired'; DateTime? premiumGrantedAt; UserMode mode = UserMode.parent; int parentTab = 0; int childTab = 0; String selectedChildId = 'local-1';
   List<ChildProfile> children = const [ChildProfile(id: 'local-1', name: 'Raka', age: '8-10', avatar: '🧑🏻')];
   final balances = <String, WalletBalance>{'local-1': const WalletBalance(spend: 50000, save: 150000, share: 50000)};
@@ -24,7 +25,25 @@ class AppState extends ChangeNotifier {
   bool get isConfigured => _client != null; bool get isSignedIn => _session != null; bool get isPremium => true; bool get hasAccess => true; String get accessLabel => 'Akses pembelian aktif';
   ChildProfile get selectedChild => children.firstWhere((item) => item.id == selectedChildId, orElse: () => children.first); WalletBalance get selectedBalance => balances[selectedChildId] ?? const WalletBalance(); SavingsGoal? get selectedGoal => (goals[selectedChildId] ?? const <SavingsGoal>[]).firstOrNull;
 
-  Future<void> _loadPin() async { final value = await _secureStorage.read(key: 'parent_pin'); pinConfigured = value != null && value.isNotEmpty; pinLoaded = true; notifyListeners(); }
+  Future<void> _loadPin() async {
+    try {
+      final value = await _secureStorage.read(key: 'parent_pin');
+      final onboarding = await _secureStorage.read(key: 'onboarding_completed');
+      pinConfigured = value != null && value.isNotEmpty;
+      onboardingCompleted = onboarding == 'true';
+    } catch (_) {
+      // Jangan menahan aplikasi di splash apabila secure storage tidak tersedia.
+      onboardingCompleted = true;
+    }
+    pinLoaded = true;
+    onboardingLoaded = true;
+    notifyListeners();
+  }
+  Future<void> completeOnboarding() async {
+    await _secureStorage.write(key: 'onboarding_completed', value: 'true');
+    onboardingCompleted = true;
+    notifyListeners();
+  }
   Future<void> setParentPin(String pin) async { if (!RegExp(r'^\d{4,6}$').hasMatch(pin)) throw ArgumentError('PIN harus 4 sampai 6 angka.'); await _secureStorage.write(key: 'parent_pin', value: pin); pinConfigured = true; pinLoaded = true; notifyListeners(); }
   Future<bool> verifyParentPin(String pin) async => (await _secureStorage.read(key: 'parent_pin')) == pin;
 
