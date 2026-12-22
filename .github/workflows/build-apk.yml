@@ -46,18 +46,35 @@ jobs:
       - name: Generate Kids Money launcher icon
         run: dart run flutter_launcher_icons
 
+      - name: Validate Supabase release configuration
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo 'Missing repository Actions secret SUPABASE_PUBLISHABLE_KEY; refusing to build an APK that cannot connect to the account server.' >&2
+            exit 1
+          fi
+          case "$SUPABASE_PUBLISHABLE_KEY" in
+            sb_publishable_*|eyJ*) ;;
+            *) echo 'SUPABASE_PUBLISHABLE_KEY has an unexpected format.' >&2; exit 1 ;;
+          esac
+
       - name: Build release APK
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           flutter build apk --release \
             --dart-define=SUPABASE_URL=https://gcgxouridqlydvklhyjt.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+            --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
 
       - name: Build Play Store AAB
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           flutter build appbundle --release \
             --dart-define=SUPABASE_URL=https://gcgxouridqlydvklhyjt.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+            --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
 
       - name: Verify signed APK when signing is configured
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}

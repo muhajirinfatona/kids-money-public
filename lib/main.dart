@@ -38,29 +38,79 @@ class _LoginPageState extends State<LoginPage> {
   void _message(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Image.asset('assets/branding/kids_money_logo.png', height: 92, fit: BoxFit.contain),
-                  const SizedBox(height: 8),
-                  const SizedBox(height: 6),
-                  Text(register ? 'Buat akun orang tua' : 'Kelola uang anak dengan aman', style: const TextStyle(color: AppTheme.muted)),
-                  const SizedBox(height: 28),
-                  if (register) TextField(controller: name, decoration: const InputDecoration(labelText: 'Nama orang tua', prefixIcon: Icon(Icons.person))),
-                  if (register) const SizedBox(height: 12),
-                  TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email))),
-                  const SizedBox(height: 12),
-                  TextField(controller: password, obscureText: !showPassword, decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock), suffixIcon: IconButton(tooltip: showPassword ? 'Sembunyikan password' : 'Tampilkan password', onPressed: () => setState(() => showPassword = !showPassword), icon: Icon(showPassword ? Icons.visibility_off : Icons.visibility))),),
-                  const SizedBox(height: 20),
-                  FilledButton(onPressed: busy ? null : submit, child: Text(busy ? 'Memproses...' : register ? 'Daftar' : 'Masuk')),
-                  TextButton(onPressed: busy ? null : () => setState(() => register = !register), child: Text(register ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar')),
-                  if (!widget.state.isConfigured) const Padding(padding: EdgeInsets.only(top: 16), child: Text('Mode demo aktif karena Supabase belum dikonfigurasi.', textAlign: TextAlign.center, style: TextStyle(color: AppTheme.muted))),
-                ],
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 12),
+                      Image.asset('assets/branding/kids_money_logo.png', height: 86, fit: BoxFit.contain),
+                      const SizedBox(height: 22),
+                      Card(
+                        elevation: 2,
+                        clipBehavior: Clip.antiAlias,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(register ? 'Mulai bersama Kids Money' : 'Selamat datang kembali',
+                                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: AppTheme.ink)),
+                              const SizedBox(height: 8),
+                              Text(register
+                                  ? 'Buat akun orang tua untuk mendampingi anak belajar mengelola uang.'
+                                  : 'Masuk untuk mengelola uang dan kebiasaan finansial anak.',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.muted, height: 1.45)),
+                              const SizedBox(height: 24),
+                              if (register) ...[
+                                TextField(controller: name, textCapitalization: TextCapitalization.words,
+                                    decoration: const InputDecoration(labelText: 'Nama orang tua', prefixIcon: Icon(Icons.person_outline))),
+                                const SizedBox(height: 14),
+                              ],
+                              TextField(controller: email, keyboardType: TextInputType.emailAddress, autocorrect: false,
+                                  decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined))),
+                              const SizedBox(height: 14),
+                              TextField(controller: password, obscureText: !showPassword, autocorrect: false,
+                                  decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline),
+                                    suffixIcon: IconButton(tooltip: showPassword ? 'Sembunyikan password' : 'Tampilkan password',
+                                      onPressed: () => setState(() => showPassword = !showPassword),
+                                      icon: Icon(showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined)))),
+                              const SizedBox(height: 22),
+                              SizedBox(height: 52,
+                                child: FilledButton.icon(
+                                  onPressed: busy ? null : submit,
+                                  icon: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.arrow_forward_rounded),
+                                  label: Text(busy ? 'Menghubungkan...' : register ? 'Buat akun' : 'Masuk'),
+                                )),
+                              const SizedBox(height: 8),
+                              Center(child: TextButton(
+                                onPressed: busy ? null : () => setState(() => register = !register),
+                                child: Text(register ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'),
+                              )),
+                              if (!widget.state.isConfigured) ...[
+                                const Divider(height: 20),
+                                const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Icon(Icons.info_outline, size: 18, color: AppTheme.muted),
+                                  SizedBox(width: 8),
+                                  Expanded(child: Text('Mode demo aktif. Fitur akun online belum dikonfigurasi untuk build ini.',
+                                      style: TextStyle(color: AppTheme.muted, fontSize: 12, height: 1.4))),
+                                ]),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text('Belajar mengelola uang, selangkah demi selangkah.',
+                          textAlign: TextAlign.center, style: TextStyle(color: AppTheme.muted, fontSize: 12)),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -158,5 +208,14 @@ String friendlyAuthError(Object error) {
   if (raw.contains('password should be at least')) return 'Password harus terdiri dari minimal 6 karakter.';
   if (raw.contains('email not confirmed')) return 'Email belum dikonfirmasi. Periksa inbox email Anda.';
   if (raw.contains('rate limit')) return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
-  return 'Pendaftaran belum berhasil. Periksa data Anda lalu coba lagi.';
+  if (raw.contains('invalid api key') || raw.contains('invalid api_key') || raw.contains('apikey') || raw.contains('invalid jwt')) {
+    return 'Konfigurasi server aplikasi tidak valid. Silakan beri tahu pengelola aplikasi.';
+  }
+  if (raw.contains('provider is not enabled') || raw.contains('email signups are disabled')) {
+    return 'Pendaftaran email belum diaktifkan di server. Silakan coba lagi nanti.';
+  }
+  if (raw.contains('failed to fetch') || raw.contains('clientexception') || raw.contains('connection refused')) {
+    return 'Server belum dapat dijangkau. Periksa koneksi internet, lalu coba lagi.';
+  }
+  return 'Pendaftaran belum berhasil. Periksa email dan password, lalu coba lagi.';
 }
