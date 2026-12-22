@@ -113,6 +113,14 @@ Nilai warna, font final, ilustrasi, dan contoh aplikasi rujukan harus disepakati
 - Dukungan iOS dan web, kecuali disetujui sebagai proyek terpisah.
 - Sistem reward marketplace atau penukaran uang secara otomatis.
 
+### Usulan fitur fase berikutnya
+
+Fitur berikut direkomendasikan karena memperluas pembelajaran keluarga tanpa memproses uang sungguhan. Fitur ini belum menjadi bagian rilis awal sampai prioritas dan desainnya disetujui.
+
+- **Permintaan uang dari anak:** anak mengirim nominal dan alasan. Orang tua menyetujui atau menolak. Persetujuan tidak mengirim uang otomatis; orang tua tetap mencatat uang yang benar-benar diberikan.
+- **Laporan mingguan keluarga:** orang tua melihat ringkasan pemasukan, pengeluaran, perubahan tiga saldo dompet, misi, dan progres target. Laporan bersifat privat dan tidak membandingkan anak dengan keluarga lain.
+- **Belajar finansial singkat:** anak mendapat kartu pelajaran dan kuis sederhana tentang membedakan kebutuhan/keinginan, menabung, berbagi, dan membuat anggaran. Konten disesuaikan kelompok usia dan tidak memberi saran investasi.
+
 ## 7. Istilah dan perbedaan layar
 
 Istilah **splash** digunakan untuk layar pembuka singkat saat aplikasi diluncurkan. Splash bukan halaman login dan bukan halaman promosi.
@@ -308,6 +316,32 @@ Setiap halaman memiliki ilustrasi, judul, satu deskripsi ringkas, indikator lang
 - Permintaan ekspor dan penghapusan akun/data dengan konfirmasi.
 - FAQ untuk pendaftaran, verifikasi email, update, dan error koneksi.
 
+### 9.14 Permintaan uang dari anak — usulan fase berikutnya
+
+- Anak mengirim permintaan dengan nominal positif dan alasan singkat.
+- Anak dapat melihat status: menunggu, disetujui, atau ditolak.
+- Orang tua dapat menyetujui atau menolak dan menambahkan catatan opsional.
+- Persetujuan tidak mengubah saldo secara otomatis. Setelah uang benar-benar diberikan, orang tua mencatatnya sebagai pemasukan.
+- Permintaan yang sudah diputuskan tidak dapat diproses dua kali. Perubahan status dan aktor dicatat.
+- Orang tua dapat membatasi jumlah permintaan yang belum diputuskan untuk mencegah spam.
+
+### 9.15 Laporan mingguan keluarga — usulan fase berikutnya
+
+- Tampilkan ringkasan per anak untuk periode kalender yang jelas.
+- Tampilkan total pemasukan, pengeluaran, saldo akhir per dompet, target yang bertambah, dan misi yang selesai.
+- Sediakan kalimat edukatif yang netral, misalnya “Tabungan bertambah RpX minggu ini”. Hindari menghakimi atau memberi label anak boros.
+- Laporan hanya terlihat oleh akun orang tua dan tidak membandingkan antar-keluarga.
+- Jika data belum lengkap atau offline, tampilkan waktu pembaruan dan jangan menyajikan hasil parsial sebagai laporan final.
+
+### 9.16 Belajar finansial singkat — usulan fase berikutnya
+
+- Sajikan satu pelajaran singkat dengan contoh sehari-hari, ilustrasi, dan satu kuis sederhana.
+- Materi dikelompokkan berdasarkan rentang usia anak.
+- Topik awal: kebutuhan dan keinginan, tujuan menabung, berbagi, membandingkan harga sederhana, dan merencanakan uang saku.
+- Jawaban kuis memberi umpan balik yang ramah dan penjelasan singkat. Kegagalan menjawab tidak mengurangi saldo atau hak anak.
+- Orang tua dapat melihat topik yang sudah dibuka. Tidak ada leaderboard publik, iklan, atau pembelian hadiah.
+- Konten dan kelompok umur harus ditinjau orang dewasa sebelum dirilis.
+
 ## 10. Persyaratan fungsional
 
 | ID | Prioritas | Persyaratan | Kriteria penerimaan ringkas |
@@ -328,6 +362,9 @@ Setiap halaman memiliki ilustrasi, judul, satu deskripsi ringkas, indikator lang
 | FR-014 | P1 | Target tabungan | Kontribusi atomik, progres dan saldo tetap sinkron |
 | FR-015 | P1 | Filter riwayat | Filter tidak mengubah atau menghilangkan catatan sumber |
 | FR-016 | P1 | Notifikasi pengingat | Hanya dikembangkan setelah aturan privasi, izin, dan preferensi disetujui |
+| FR-017 | P2 | Permintaan uang anak | Orang tua menyetujui/menolak; persetujuan tidak mentransfer atau menambah saldo otomatis |
+| FR-018 | P2 | Laporan mingguan keluarga | Ringkasan privat konsisten dengan transaksi dan menyebut periode/waktu pembaruan |
+| FR-019 | P2 | Pelajaran finansial dan kuis | Konten sesuai kelompok usia; hasil kuis tidak mengubah saldo atau memberi tekanan sosial |
 
 **P0** adalah syarat rilis publik. **P1** adalah fitur yang dapat masuk setelah rilis awal atau setelah kapasitas disetujui.
 
@@ -341,6 +378,9 @@ Setiap halaman memiliki ilustrasi, judul, satu deskripsi ringkas, indikator lang
 - **Transaction:** `child_id`, `description`, `amount`, `wallet_type`, `type`, `category`, `created_at`.
 - **Savings goal:** `child_id`, `title`, `current_amount`, `target_amount`, `created_at` dan status/tenggat bila ditambahkan.
 - **Task:** `child_id`, `title`, `reward_amount`, `status`, `created_at`; versi final perlu menyimpan waktu/aktor pengajuan dan persetujuan.
+- **Allowance request (fase berikutnya):** `child_id`, `amount`, `reason`, `status`, waktu dibuat, dan waktu/aktor keputusan orang tua. Entitas ini adalah permintaan, bukan transaksi atau saldo.
+- **Weekly report (fase berikutnya):** dihitung dari transaksi, saldo, target, dan misi; penyimpanan snapshot hanya diperlukan jika ada kebutuhan audit atau pengiriman laporan.
+- **Learning content (fase berikutnya):** `content_id`, rentang usia, topik, materi, pertanyaan, dan jawaban; progres belajar terpisah dari data uang.
 
 ### Aturan integritas
 
@@ -427,6 +467,9 @@ Dukungan perlu memiliki tautan bantuan, alamat support resmi, template pelaporan
 - Pemasukan, pengeluaran, saldo kurang, nominal invalid, koneksi terputus saat simpan, dan retry.
 - Misi aktif → pengajuan anak → persetujuan/penolakan orang tua → imbalan sekali saja.
 - Target dibuat → kontribusi → target tercapai → saldo tabungan berkurang sesuai nilai.
+- Permintaan uang anak → keputusan orang tua → saldo tidak berubah sampai transaksi aktual dicatat.
+- Laporan mingguan dicocokkan dengan transaksi sumber, batas periode, dan zona waktu yang digunakan.
+- Pelajaran finansial diuji pada setiap kelompok usia; jawaban salah tidak mengubah saldo atau membatasi penggunaan.
 - Mode anak, PIN, keluar mode anak, dan aplikasi dibuka ulang.
 - Penghapusan akun dan dampaknya terhadap data anak.
 
