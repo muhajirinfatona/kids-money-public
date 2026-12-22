@@ -29,6 +29,24 @@ jobs:
       - name: Generate Android project files
         run: flutter create --platforms=android --project-name=kids_money --org=com.kidsmoney .
 
+      - name: Ensure Android internet permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          xml = manifest.read_text()
+          permission = 'android.permission.INTERNET'
+          if permission not in xml:
+              marker = '    <application'
+              if marker not in xml:
+                  raise SystemExit('Could not locate <application> in AndroidManifest.xml')
+              xml = xml.replace(marker, f'    <uses-permission android:name="{permission}" />\n\n{marker}', 1)
+              manifest.write_text(xml)
+          if permission not in manifest.read_text():
+              raise SystemExit('Android INTERNET permission was not added')
+          PY
+
       - name: Check Android release security defaults
         run: |
           if grep -RInE 'usesCleartextTraffic=\"true\"|<uses-permission' android/app/src/main 2>/dev/null | grep -v 'android.permission.INTERNET'; then
