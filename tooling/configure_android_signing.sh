@@ -11,7 +11,7 @@ cat > android/key.properties <<EOF
 storePassword=$KEYSTORE_PASSWORD
 keyPassword=$KEY_PASSWORD
 keyAlias=$KEY_ALIAS
-storeFile=upload-keystore.jks
+storeFile=../upload-keystore.jks
 EOF
 
 if [[ -f android/app/build.gradle.kts ]]; then
