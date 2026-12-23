@@ -5,6 +5,7 @@ import 'application/app_state.dart';
 import 'core/config/supabase_config.dart';
 import 'domain/models/kids_money_models.dart';
 import 'presentation/kids_money_home.dart';
+import 'presentation/html_kids_money_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -593,7 +594,7 @@ class HomePage extends StatelessWidget {
   final AppState state;
 
   @override
-  Widget build(BuildContext context) => KidsMoneyHome(state: state);
+  Widget build(BuildContext context) => const HtmlKidsMoneyPage();
 }
 
 String friendlyAuthError(Object error) {

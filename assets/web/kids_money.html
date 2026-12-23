@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kids Money — Keuangan Keluarga</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#F1F7F4',
+              100: '#DCECE4',
+              200: '#BBDAC9',
+              500: '#2E7D5B',
+              600: '#23664A',
+              700: '#1B4F39',
+              900: '#0F2E21',
+            },
+            cream: {
+              50: '#FCFBF7',
+              100: '#F6F3EA',
+              200: '#ECE6D6',
+            },
+            honey: {
+              100: '#FFF4CC',
+              300: '#FFD95A',
+              500: '#F0B429',
+              700: '#9B6B00',
+            },
+            coral: {
+              50: '#FFF1EE',
+              100: '#FFE0D8',
+              500: '#E85D3F',
+              600: '#C94629',
+            },
+            skysoft: {
+              100: '#E6F2FB',
+              500: '#2B7BB9',
+            }
+          },
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 2px 12px rgba(15, 46, 33, 0.05), 0 1px 2px rgba(15, 46, 33, 0.04)',
+            'float': '0 12px 32px rgba(15, 46, 33, 0.14)',
+            'btn': '0 4px 0 #1B4F39',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #E7E3D8;
+      color: #0F2E21;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .font-display { font-family: 'Bricolage Grotesque', sans-serif; }
+    /* Desktop phone frame presentation, full-bleed on mobile */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: #FCFBF7;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 640px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background-image: radial-gradient(#cfc9b8 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      .app-shell {
+        min-height: 820px;
+        height: 820px;
+        border-radius: 40px;
+        box-shadow: 0 28px 70px rgba(15, 46, 33, 0.18), 0 0 0 10px #1B4F39, 0 0 0 12px #0F2E21;
+        overflow: hidden;
+      }
+    }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+    .pressable {
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.15s ease;
+    }
+    .pressable:active { transform: scale(0.97); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up { animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .anim-pop { animation: popIn 0.22s ease-out forwards; }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+    .pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+    .sheet-backdrop {
+      background: rgba(15, 46, 33, 0.45);
+      backdrop-filter: blur(3px);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Rendered dynamically by JS -->
+  </div>
+
+  <!-- Toast / Snackbar Container (Non-blocking, above bottom nav) -->
+  <div id="toast-container" class="fixed sm:absolute bottom-24 left-1/2 -translate-x-1/2 z-[120] w-[90%] max-w-[380px] pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Modal / Bottom Sheet Container -->
+  <div id="modal-root" class="fixed sm:absolute inset-0 z-[100] hidden"></div>
+
+  <script>
+    // =========================================================================
+    // KIDS MONEY — STATE & SEED DATA (Sesuai PRD v1.0)
+    // =========================================================================
+    const STORAGE_KEY = 'kids_money_v1_state';
+
+    // Avatar ikon karakter orang/anak (TANPA hewan)
+    const AVATARS = [
+      {
+        id: 'girl_happy',
+        bg: '#FFE0E6',
+        color: '#C04568',
+        label: 'Putri Ceria',
+        svg: `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v1.5c0 .8-.5 1.5-1.2 1.8C5.3 10.6 5 11.1 5 11.7V13c0 1.4.8 2.6 2 3.2V17a5 5 0 0 0 10 0v-.8c1.2-.6 2-1.8 2-3.2v-1.3c0-.6-.3-1.1-.8-1.4-.7-.3-1.2-1-1.2-1.8V7a5 5 0 0 0-5-5zm-2 9.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm4 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-4.5 2.7a.75.75 0 0 1 1.05.15c.4.5.9.75 1.45.75s1.05-.25 1.45-.75a.75.75 0 1 1 1.2.9C14 16.05 13.05 16.5 12 16.5s-2-.45-2.65-1.25a.75.75 0 0 1 .15-1.05z"/></svg>`
+      },
+      {
+        id: 'boy_happy',
+        bg: '#E6F2FB',
+        color: '#2B7BB9',
+        label: 'Anak Laki',
+        svg: `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5" fill="currentColor"><path d="M12 2a6 6 0 0 0-6 6v4a6 6 0 0 0 12 0V8a6 6 0 0 0-6-6zm-2.5 9a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-5.2 2.8a.75.75 0 0 1 1.05.1c.45.5.98.8 1.65.8s1.2-.3 1.65-.8a.75.75 0 1 1 1.15.96C14.1 15.68 13.15 16.2 12 16.2s-2.1-.52-2.8-1.34a.75.75 0 0 1 .1-1.06z"/></svg>`
+      },
+      {
+        id: 'girl_cute',
+        bg: '#FFF4CC',
+        color: '#9B6B00',
+        label: 'Ceria',
+        svg: `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9v5c0 3.9 3.1 7 7 7s7-3.1 7-7V9c0-3.9-3.1-7-7-7zM9 11.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm6 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-3 5.2c-1.5 0-2.8-.8-3.4-2a.75.75 0 1 1 1.34-.68c.36.7 1.1 1.18 2.06 1.18s1.7-.48 2.06-1.18a.75.75 0 1 1 1.34.68c-.6 1.2-1.9 2-3.4 2z"/></svg>`
+      },
+      {
+        id: 'boy_cool',
+        bg: '#DCECE4',
+        color: '#1B4F39',
+        label: 'Semangat',
+        svg: `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M4.5 19.5c0-3.6 3.4-6.5 7.5-6.5s7.5 2.9 7.5 6.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/></svg>`
+      },
+      {
+        id: 'kid_person',
+        bg: '#FFE8D6',
+        color: '#C94629',
+        label: 'Profil Anak',
+        svg: `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5" fill="currentColor"><circle cx="12" cy="6.5" r="3.5"/><path d="M16 11H8a2 2 0 0 0-2 2v3.5a1 1 0 0 0 1 1h1.5V21a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-3.5H17a1 1 0 0 0 1-1V13a2 2 0 0 0-2-2z"/></svg>`
+      },
+      {
+        id: 'kid_girl_person',
+        bg: '#EDE7F6',
+        color: '#5E35B1',
+        label: 'Profil Putri',
+        svg: `<svg viewBox="0 0 24 24" class="w-3/5 h-3/5" fill="currentColor"><circle cx="12" cy="6.5" r="3.5"/><path d="M15.8 11.5H8.2a2 2 0 0 0-1.9 1.4L5 17.2a1 1 0 0 0 1 1.3h3V21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-2.5h3a1 1 0 0 0 1-1.3l-1.3-4.3a2 2 0 0 0-1.9-1.4z"/></svg>`
+      },
+    ];
+
+    const GOAL_ICONS = [
+      { id: 'bike', emoji: '🚲', label: 'Sepeda' },
+      { id: 'book', emoji: '📚', label: 'Buku' },
+      { id: 'toy', emoji: '🧸', label: 'Mainan' },
+      { id: 'shoe', emoji: '👟', label: 'Sepatu' },
+      { id: 'game', emoji: '🎮', label: 'Gim' },
+      { id: 'gift', emoji: '🎁', label: 'Hadiah' },
+    ];
+
+    const AGE_GROUPS = ['5–7', '8–10', '11–13', '14+'];
+
+    const DEFAULT_STATE = {
+      onboardingDone: false,
+      isAuthenticated: true, // Demo ready: user can logout to test full auth flow
+      parent: {
+        name: 'Sri Devi',
+        email: 'sri.devi@keluarga.id',
+        pin: '1234',
+        pinEnabled: true,
+      },
+      mode: 'parent', // 'parent' | 'child'
+      activeChildId: 'child-1',
+      activeTab: 'home', // 'home' | 'wallet' | 'mission' | 'goal' | 'settings'
+      walletFilter: 'all', // 'all' | 'spend' | 'save' | 'share'
+      children: [
+        {
+          id: 'child-1',
+          name: 'Alya',
+          age_group: '8–10',
+          avatar: 'girl_happy',
+          photoUrl: null,
+          created_at: '2026-12-01T08:00:00Z',
+          wallets: { spend: 45000, save: 185000, share: 30000 },
+        },
+        {
+          id: 'child-2',
+          name: 'Rafi',
+          age_group: '11–13',
+          avatar: 'boy_happy',
+          photoUrl: null,
+          created_at: '2026-12-03T09:00:00Z',
+          wallets: { spend: 75000, save: 240000, share: 45000 },
+        }
+      ],
+      transactions: [
+        {
+          id: 'tx-101',
+          child_id: 'child-1',
+          type: 'income',
+          wallet_type: 'spend',
+          amount: 50000,
+          description: 'Uang saku mingguan',
+          created_at: '2026-12-22T07:15:00Z',
+        },
+        {
+          id: 'tx-102',
+          child_id: 'child-1',
+          type: 'expense',
+          wallet_type: 'spend',
+          amount: 15000,
+          description: 'Beli roti & susu di sekolah',
+          created_at: '2026-12-21T12:30:00Z',
+        },
+        {
+          id: 'tx-103',
+          child_id: 'child-1',
+          type: 'income',
+          wallet_type: 'save',
+          amount: 35000,
+          description: 'Imbalan misi merapikan kamar',
+          created_at: '2026-12-20T16:00:00Z',
+        },
+        {
+          id: 'tx-104',
+          child_id: 'child-1',
+          type: 'income',
+          wallet_type: 'share',
+          amount: 30000,
+          description: 'Sisihan kotak amal Jumat',
+          created_at: '2026-12-19T11:00:00Z',
+        },
+        {
+          id: 'tx-105',
+          child_id: 'child-2',
+          type: 'income',
+          wallet_type: 'save',
+          amount: 50000,
+          description: 'Bonus nilai ujian matematika',
+          created_at: '2026-12-21T18:00:00Z',
+        }
+      ],
+      missions: [
+        {
+          id: 'ms-1',
+          child_id: 'child-1',
+          title: 'Rapikan meja belajar & rak buku',
+          description: 'Buku pelajaran disusun sesuai mapel sebelum makan malam.',
+          reward_amount: 15000,
+          wallet_type: 'save',
+          status: 'pending_approval', // 'active' | 'pending_approval' | 'completed' | 'cancelled'
+          due_date: '2026-12-23',
+          submitted_at: '2026-12-22T15:20:00Z',
+          approved_at: null,
+        },
+        {
+          id: 'ms-2',
+          child_id: 'child-1',
+          title: 'Siram tanaman pagi hari',
+          description: 'Semua pot di teras depan dan belakang.',
+          reward_amount: 10000,
+          wallet_type: 'spend',
+          status: 'active',
+          due_date: '2026-12-24',
+          submitted_at: null,
+          approved_at: null,
+        },
+        {
+          id: 'ms-3',
+          child_id: 'child-1',
+          title: 'Baca buku cerita 20 menit',
+          description: 'Ceritakan kembali isi babnya kepada Ibu.',
+          reward_amount: 10000,
+          wallet_type: 'share',
+          status: 'completed',
+          due_date: '2026-12-20',
+          submitted_at: '2026-12-20T19:00:00Z',
+          approved_at: '2026-12-20T19:30:00Z',
+        },
+        {
+          id: 'ms-4',
+          child_id: 'child-2',
+          title: 'Cuci sepeda & cek ban',
+          description: 'Pastikan rantai bersih dan kering.',
+          reward_amount: 20000,
+          wallet_type: 'save',
+          status: 'active',
+          due_date: '2026-12-25',
+          submitted_at: null,
+          approved_at: null,
+        }
+      ],
+      goals: [
+        {
+          id: 'gl-1',
+          child_id: 'child-1',
+          title: 'Sepeda Lipat Pink',
+          icon: 'bike',
+          current_amount: 185000,
+          target_amount: 350000,
+          due_date: '2027-02-15',
+          completed: false,
+        },
+        {
+          id: 'gl-2',
+          child_id: 'child-1',
+          title: 'Set Buku Ensiklopedia',
+          icon: 'book',
+          current_amount: 120000,
+          target_amount: 120000,
+          due_date: '2026-12-20',
+          completed: true,
+        },
+        {
+          id: 'gl-3',
+          child_id: 'child-2',
+          title: 'Sepatu Futsal Baru',
+          icon: 'shoe',
+          current_amount: 240000,
+          target_amount: 400000,
+          due_date: '2027-01-30',
+          completed: false,
+        }
+      ],
+      // Usulan fase berikutnya: Permintaan uang dari anak
+      requests: [
+        {
+          id: 'req-1',
+          child_id: 'child-1',
+          amount: 25000,
+          reason: 'Beli kado ulang tahun teman sekelas',
+          status: 'pending', // 'pending' | 'approved' | 'rejected'
+          created_at: '2026-12-22T10:15:00Z',
+        }
+      ]
+    };
+
+    // Screen flow: 'splash' | 'onboarding' | 'login' | 'register' | 'reset' | 'app'
+    let currentScreen = 'splash';
+    let onboardingStep = 0;
+    let isSubmitting = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Gagal membaca storage lokal:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan state:', e);
+      }
+    }
+
+    // =========================================================================
+    // HELPERS (Format Rupiah, Tanggal Indonesia, Avatar, Toast)
+    // =========================================================================
+    function formatRp(num) {
+      const n = Math.max(0, Math.round(Number(num) || 0));
+      return 'Rp' + n.toLocaleString('id-ID');
+    }
+
+    function formatDateID(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatTimeShort(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getAvatar(id) {
+      return AVATARS.find(a => a.id === id) || AVATARS[0];
+    }
+
+    function renderChildAvatar(child, sizeClass = 'w-7 h-7', extraClass = '') {
+      const av = getAvatar(child?.avatar);
+      if (child?.photoUrl) {
+        return `<img src="${child.photoUrl}" alt="${child.name}" class="${sizeClass} rounded-full object-cover shrink-0 ${extraClass}" />`;
+      }
+      return `<span class="${sizeClass} rounded-full flex items-center justify-center shrink-0 ${extraClass}" style="background:${av.bg}; color:${av.color}">${av.svg}</span>`;
+    }
+
+    function getGoalIcon(id) {
+      return GOAL_ICONS.find(g => g.id === id) || GOAL_ICONS[0];
+    }
+
+    function getWalletMeta(type) {
+      const map = {
+        spend: { label: 'Jajan', short: 'Jajan', desc: 'Kebutuhan & jajan harian', color: 'text-coral-600', bg: 'bg-coral-50', border: 'border-coral-100', badge: 'bg-coral-100 text-coral-600', icon: '🍿' },
+        save: { label: 'Tabungan', short: 'Tabung', desc: 'Impian & target masa depan', color: 'text-honey-700', bg: 'bg-honey-100', border: 'border-honey-300/60', badge: 'bg-honey-100 text-honey-700', icon: '🐷' },
+        share: { label: 'Berbagi', short: 'Berbagi', desc: 'Kebaikan untuk sesama', color: 'text-forest-600', bg: 'bg-forest-50', border: 'border-forest-200', badge: 'bg-forest-100 text-forest-700', icon: '🌱' },
+      };
+      return map[type] || map.spend;
+    }
+
+    function getActiveChild() {
+      if (!state.children.length) return null;
+      let c = state.children.find(x => x.id === state.activeChildId);
+      if (!c) {
+        c = state.children[0];
+        state.activeChildId = c.id;
+      }
+      return c;
+    }
+
+    function getTotalBalance(child) {
+      if (!child) return 0;
+      return (child.wallets.spend || 0) + (child.wallets.save || 0) + (child.wallets.share || 0);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-forest-900 text-cream-50 border-forest-700',
+        error: 'bg-coral-600 text-white border-coral-500',
+        info: 'bg-skysoft-500 text-white border-skysoft-500',
+      };
+      const icons = { success: '✓', error: '!', info: 'i' };
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-float border text-sm font-medium anim-pop ${colors[type] || colors.success}`;
+      el.innerHTML = `<span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold shrink-0">${icons[type] || '✓'}</span><span class="flex-1 leading-snug">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    }
+
+    // Inline SVG Brand Mark
+    function brandLogoSVG(size = 48) {
+      return `<img src="kids_money_logo.png" width="${size}" height="${size}" alt="Logo Kids Money" style="display:block;object-fit:contain" />`;
+    }
+
+    // =========================================================================
+    // MODAL / BOTTOM SHEET ENGINE
+    // =========================================================================
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="sheet-backdrop absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+          <div class="bg-cream-50 w-full max-w-[430px] rounded-t-[28px] sm:rounded-[28px] shadow-float max-h-[88vh] flex flex-col anim-up overflow-hidden">
+            <div class="w-10 h-1.5 bg-cream-200 rounded-full mx-auto mt-3 mb-1 sm:hidden shrink-0"></div>
+            <div class="overflow-y-auto px-5 pb-6 pt-3 scroll-area">
+              ${html}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    // =========================================================================
+    // RENDER ROUTER
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (currentScreen === 'splash') {
+        app.innerHTML = renderSplash();
+        return;
+      }
+      if (currentScreen === 'onboarding') {
+        app.innerHTML = renderOnboarding();
+        return;
+      }
+      if (currentScreen === 'login') {
+        app.innerHTML = renderLogin();
+        return;
+      }
+      if (currentScreen === 'register') {
+        app.innerHTML = renderRegister();
+        return;
+      }
+      if (currentScreen === 'reset') {
+        app.innerHTML = renderResetPassword();
+        return;
+      }
+
+      // Main Authenticated App
+      if (state.mode === 'child') {
+        app.innerHTML = renderChildMode();
+      } else {
+        app.innerHTML = renderParentShell();
+      }
+    }
+
+    // =========================================================================
+    // 1. NATIVE SPLASH SCREEN (Sesuai PRD 9.1)
+    // =========================================================================
+    function renderSplash() {
+      return `
+        <div class="flex-1 bg-forest-700 flex flex-col items-center justify-between p-8 text-cream-50">
+          <div class="h-6"></div>
+          <div class="flex flex-col items-center text-center anim-pop">
+            <div class="p-3 bg-cream-50/10 rounded-[28px] mb-5">
+              ${brandLogoSVG(72)}
+            </div>
+            <h1 class="font-display text-3xl font-extrabold tracking-tight">Kids Money</h1>
+            <p class="text-forest-100 text-sm mt-1.5 font-medium">Kelola uang saku, mudah & aman</p>
+          </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-honey-300 pulse-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-honey-300/60 pulse-dot" style="animation-delay:0.2s"></span>
+              <span class="w-2 h-2 rounded-full bg-honey-300/40 pulse-dot" style="animation-delay:0.4s"></span>
+            </div>
+            <p class="text-xs text-forest-200">Menyiapkan data keluarga…</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. ONBOARDING (3 Halaman - PRD 9.3)
+    // =========================================================================
+    function renderOnboarding() {
+      const slides = [
+        {
+          emoji: '👛',
+          accent: 'bg-forest-100',
+          title: 'Belajar dari uang saku',
+          desc: 'Catat pemasukan dan pengeluaran Rupiah dalam hitungan detik, lalu bagi ke dompet Jajan, Tabungan, dan Berbagi.'
+        },
+        {
+          emoji: '🎯',
+          accent: 'bg-honey-100',
+          title: 'Menabung dengan tujuan',
+          desc: 'Tetapkan target impian anak dan pantau progresnya langsung dari saldo dompet Tabungan keluarga.'
+        },
+        {
+          emoji: '⭐',
+          accent: 'bg-coral-100',
+          title: 'Misi bersama orang tua',
+          desc: 'Anak mengajukan misi selesai dari Mode Anak, orang tua tetap memegang kendali penuh untuk menyetujui imbalan.'
+        }
+      ];
+      const s = slides[onboardingStep];
+      const isLast = onboardingStep === slides.length - 1;
+
+      return `
+        <div class="flex-1 bg-cream-50 flex flex-col justify-between p-6">
+          <div class="flex items-center justify-between pt-2">
+            <div class="flex items-center gap-2">
+              ${brandLogoSVG(28)}
+              <span class="font-display font-bold text-forest-900 text-base">Kids Money</span>
+            </div>
+            <button onclick="finishOnboarding()" class="text-sm font-semibold text-forest-600 px-3 py-1.5 rounded-full hover:bg-forest-50 pressable">
+              Lewati
+            </button>
+          </div>
+
+          <div class="flex flex-col items-center text-center my-auto px-2 anim-up">
+            <div class="w-40 h-40 ${s.accent} rounded-[44px] flex items-center justify-center text-7xl shadow-card mb-8 border border-black/5">
+              ${s.emoji}
+            </div>
+            <h2 class="font-display text-2xl font-extrabold text-forest-900 leading-tight mb-3">${s.title}</h2>
+            <p class="text-sm text-forest-900/70 leading-relaxed max-w-[300px]">${s.desc}</p>
+          </div>
+
+          <div class="pb-4">
+            <div class="flex items-center justify-center gap-2 mb-6">
+              ${slides.map((_, i) => `
+                <span class="h-2 rounded-full transition-all duration-300 ${i === onboardingStep ? 'w-7 bg-forest-700' : 'w-2 bg-cream-200'}"></span>
+              `).join('')}
+            </div>
+            <button onclick="${isLast ? 'finishOnboarding()' : 'nextOnboarding()'}" class="w-full py-4 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+              ${isLast ? 'Mulai Sekarang' : 'Lanjut'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextOnboarding() {
+      if (onboardingStep < 2) onboardingStep++;
+      render();
+    }
+    function finishOnboarding() {
+      state.onboardingDone = true;
+      saveState();
+      currentScreen = state.isAuthenticated ? 'app' : 'login';
+      render();
+    }
+
+    // =========================================================================
+    // 3. AUTH SCREENS (Login, Daftar, Reset Password - PRD 9.4-9.6)
+    // =========================================================================
+    function renderLogin() {
+      return `
+        <div class="flex-1 bg-cream-50 p-6 flex flex-col justify-between scroll-area">
+          <div class="pt-6">
+            <div class="flex items-center gap-3 mb-8">
+              ${brandLogoSVG(44)}
+              <div>
+                <h1 class="font-display text-xl font-extrabold text-forest-900">Kids Money</h1>
+                <p class="text-xs text-forest-900/60">Akun Orang Tua / Pengasuh</p>
+              </div>
+            </div>
+
+            <h2 class="font-display text-2xl font-extrabold text-forest-900 mb-1.5">Selamat datang kembali</h2>
+            <p class="text-sm text-forest-900/65 mb-6">Masuk untuk mengelola uang saku, misi, dan target tabungan anak.</p>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-forest-900/80 mb-1.5 uppercase tracking-wide">Email</label>
+                <input id="login-email" type="email" required value="${state.parent.email}" placeholder="nama@email.com"
+                  class="w-full px-4 py-3.5 rounded-2xl bg-white border border-cream-200 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-100 text-sm font-medium" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold text-forest-900/80 uppercase tracking-wide">Password</label>
+                  <button type="button" onclick="currentScreen='reset'; render();" class="text-xs font-bold text-forest-600 hover:underline">Lupa password?</button>
+                </div>
+                <div class="relative">
+                  <input id="login-pass" type="password" required minlength="6" value="••••••••" placeholder="Minimal 6 karakter"
+                    class="w-full px-4 py-3.5 rounded-2xl bg-white border border-cream-200 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-100 text-sm font-medium pr-16" />
+                  <button type="button" onclick="togglePass('login-pass', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-forest-600 px-2 py-1">Lihat</button>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-4 mt-2 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+                Masuk
+              </button>
+            </form>
+          </div>
+
+          <div class="pt-6 pb-2 text-center">
+            <p class="text-sm text-forest-900/70">Belum punya akun keluarga?
+              <button onclick="currentScreen='register'; render();" class="font-bold text-forest-700 hover:underline ml-1">Buat akun</button>
+            </p>
+            <p class="text-[11px] text-forest-900/45 mt-4">Data keluarga terisolasi & aman. Tidak terhubung ke rekening bank.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRegister() {
+      return `
+        <div class="flex-1 bg-cream-50 p-6 flex flex-col scroll-area">
+          <button onclick="currentScreen='login'; render();" class="self-start flex items-center gap-1.5 text-sm font-bold text-forest-700 mb-5 pressable">
+            ← Kembali
+          </button>
+          <h2 class="font-display text-2xl font-extrabold text-forest-900 mb-1.5">Buat akun orang tua</h2>
+          <p class="text-sm text-forest-900/65 mb-6">Gratis untuk keluarga. Kendali penuh tetap di tangan orang tua.</p>
+
+          <form onsubmit="handleRegister(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-forest-900/80 mb-1 uppercase tracking-wide">Nama Orang Tua</label>
+              <input id="reg-name" type="text" required placeholder="Contoh: Budi Santoso"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 focus:border-forest-600 focus:outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-forest-900/80 mb-1 uppercase tracking-wide">Email</label>
+              <input id="reg-email" type="email" required placeholder="nama@email.com"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 focus:border-forest-600 focus:outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-forest-900/80 mb-1 uppercase tracking-wide">Password</label>
+              <input id="reg-pass" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 focus:border-forest-600 focus:outline-none text-sm font-medium" />
+            </div>
+            <label class="flex items-start gap-2.5 pt-2 cursor-pointer">
+              <input type="checkbox" required class="mt-0.5 w-4 h-4 accent-forest-700 rounded" />
+              <span class="text-xs text-forest-900/70 leading-relaxed">
+                Saya menyetujui <strong class="text-forest-800">Kebijakan Privasi</strong> dan <strong class="text-forest-800">Syarat Penggunaan</strong> Kids Money.
+              </span>
+            </label>
+            <button type="submit" class="w-full py-4 mt-3 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+              Daftar Akun
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderResetPassword() {
+      return `
+        <div class="flex-1 bg-cream-50 p-6 flex flex-col scroll-area">
+          <button onclick="currentScreen='login'; render();" class="self-start flex items-center gap-1.5 text-sm font-bold text-forest-700 mb-5 pressable">
+            ← Kembali
+          </button>
+          <div class="w-14 h-14 bg-honey-100 rounded-2xl flex items-center justify-center text-2xl mb-4">🔑</div>
+          <h2 class="font-display text-2xl font-extrabold text-forest-900 mb-1.5">Atur ulang password</h2>
+          <p class="text-sm text-forest-900/65 mb-6">Masukkan email yang terdaftar. Kami akan mengirimkan tautan pemulihan dengan aman.</p>
+          <form onsubmit="handleReset(event)" class="space-y-4">
+            <input id="reset-email" type="email" required placeholder="nama@email.com"
+              class="w-full px-4 py-3.5 rounded-2xl bg-white border border-cream-200 focus:border-forest-600 focus:outline-none text-sm font-medium" />
+            <button type="submit" class="w-full py-4 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+              Kirim Tautan Pemulihan
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function togglePass(id, btn) {
+      const inp = document.getElementById(id);
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Sembunyi'; }
+      else { inp.type = 'password'; btn.textContent = 'Lihat'; }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      state.parent.email = email;
+      state.isAuthenticated = true;
+      saveState();
+      currentScreen = 'app';
+      showToast('Berhasil masuk sebagai Orang Tua');
+      render();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      state.parent.name = name || 'Orang Tua';
+      state.parent.email = email;
+      state.isAuthenticated = true;
+      saveState();
+      currentScreen = 'app';
+      showToast('Akun berhasil dibuat! Silakan kelola profil anak.');
+      render();
+    }
+
+    function handleReset(e) {
+      e.preventDefault();
+      showToast('Jika email terdaftar, tautan pemulihan telah dikirim.', 'info');
+      currentScreen = 'login';
+      render();
+    }
+
+    // =========================================================================
+    // 4. PARENT MODE SHELL & NAVIGATION
+    // =========================================================================
+    function renderParentShell() {
+      const child = getActiveChild();
+      const pendingMissions = state.missions.filter(m => m.child_id === child?.id && m.status === 'pending_approval').length;
+
+      let content = '';
+      switch (state.activeTab) {
+        case 'home': content = renderHomeTab(child); break;
+        case 'wallet': content = renderWalletTab(child); break;
+        case 'mission': content = renderMissionTab(child); break;
+        case 'goal': content = renderGoalTab(child); break;
+        case 'settings': content = renderSettingsTab(); break;
+        default: content = renderHomeTab(child);
+      }
+
+      const tabs = [
+        { id: 'home', label: 'Beranda', icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>` },
+        { id: 'wallet', label: 'Dompet', icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>` },
+        { id: 'mission', label: 'Misi', badge: pendingMissions, icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
+        { id: 'goal', label: 'Target', icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>` },
+        { id: 'settings', label: 'Akun', icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>` },
+      ];
+
+      return `
+        <!-- Top Header -->
+        <header class="bg-cream-50/95 backdrop-blur-md px-5 pt-4 pb-3 border-b border-cream-200/70 flex items-center justify-between shrink-0 z-20">
+          <div class="flex items-center gap-2.5">
+            ${brandLogoSVG(34)}
+            <div>
+              <p class="text-[11px] font-semibold text-forest-900/50 leading-none">Halo, ${state.parent.name}</p>
+              <h1 class="font-display text-lg font-extrabold text-forest-900 leading-tight">Kids Money</h1>
+            </div>
+          </div>
+          <button onclick="switchToChildMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-honey-100 border border-honey-300/70 text-honey-700 text-xs font-extrabold pressable" title="Masuk ke Mode Anak">
+            <span>🧒</span>
+            <span>Mode Anak</span>
+          </button>
+        </header>
+
+        <!-- Main Scroll Content -->
+        <main class="scroll-area px-5 pt-4 pb-24">
+          ${content}
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-cream-200 px-2 pb-3 pt-2 flex items-center justify-around z-30">
+          ${tabs.map(t => {
+            const active = state.activeTab === t.id;
+            return `
+              <button onclick="state.activeTab='${t.id}'; render();" class="relative flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-colors pressable ${active ? 'text-forest-700' : 'text-forest-900/45'}">
+                <div class="relative p-1 rounded-xl ${active ? 'bg-forest-100' : ''}">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">${t.icon}</svg>
+                  ${t.badge ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-coral-500 text-white text-[10px] font-extrabold flex items-center justify-center">${t.badge}</span>` : ''}
+                </div>
+                <span class="text-[10px] font-bold">${t.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+      `;
+    }
+
+    // Child Switcher Horizontal Strip
+    function renderChildSwitcher(activeChild) {
+      return `
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 mb-4" style="scrollbar-width:none">
+          ${state.children.map(c => {
+            const selected = activeChild && c.id === activeChild.id;
+            return `
+              <button onclick="state.activeChildId='${c.id}'; saveState(); render();" class="shrink-0 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border-2 transition-all pressable ${selected ? 'bg-forest-700 text-cream-50 border-forest-700 shadow-card' : 'bg-white text-forest-900 border-cream-200'}">
+                ${renderChildAvatar(c, 'w-7 h-7')}
+                <span class="text-xs font-bold">${c.name}</span>
+              </button>
+            `;
+          }).join('')}
+          <button onclick="openAddChildModal()" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full border-2 border-dashed border-forest-200 text-forest-700 text-xs font-bold bg-forest-50/50 pressable">
+            <span>+</span> Tambah Anak
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: DASHBOARD ORANG TUA (PRD 9.7)
+    // =========================================================================
+    function renderHomeTab(child) {
+      if (!child) {
+        return `
+          <div class="flex flex-col items-center justify-center text-center py-14 px-4 bg-white rounded-3xl border border-cream-200 anim-up">
+            <div class="w-20 h-20 rounded-3xl bg-forest-100 flex items-center justify-center text-4xl mb-4">👨‍👩‍👧</div>
+            <h2 class="font-display text-xl font-extrabold text-forest-900 mb-2">Belum ada profil anak</h2>
+            <p class="text-sm text-forest-900/65 mb-6 max-w-[260px]">Tambahkan profil anak pertama untuk mulai mencatat uang saku, misi, dan target tabungan.</p>
+            <button onclick="openAddChildModal()" class="px-6 py-3.5 rounded-2xl bg-forest-700 text-cream-50 font-bold text-sm shadow-btn pressable">
+              + Tambah Profil Anak
+            </button>
+          </div>
+        `;
+      }
+
+      const total = getTotalBalance(child);
+      const pendingMissions = state.missions.filter(m => m.child_id === child.id && m.status === 'pending_approval');
+      const pendingRequests = state.requests.filter(r => r.child_id === child.id && r.status === 'pending');
+      const recentTx = state.transactions.filter(t => t.child_id === child.id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 4);
+      const activeGoal = state.goals.find(g => g.child_id === child.id && !g.completed);
+
+      return `
+        <div class="anim-up space-y-5">
+          ${renderChildSwitcher(child)}
+
+          <!-- Hero Total Balance Card -->
+          <section class="relative overflow-hidden bg-forest-700 text-cream-50 rounded-[28px] p-5 shadow-float">
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-forest-600/60"></div>
+            <div class="absolute -left-6 -bottom-10 w-24 h-24 rounded-full bg-honey-300/15"></div>
+            <div class="relative">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-semibold text-forest-100">Total saldo ${child.name}</span>
+                <span class="text-[10px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">Usia ${child.age_group} th</span>
+              </div>
+              <p class="font-display text-3xl font-extrabold tracking-tight tabular-nums mb-4">${formatRp(total)}</p>
+
+              <!-- 3 Wallets Mini Grid -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5">
+                  <p class="text-[10px] text-forest-100 font-medium">🍿 Jajan</p>
+                  <p class="text-xs font-extrabold tabular-nums mt-0.5">${formatRp(child.wallets.spend)}</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5">
+                  <p class="text-[10px] text-honey-300 font-medium">🐷 Tabungan</p>
+                  <p class="text-xs font-extrabold tabular-nums mt-0.5">${formatRp(child.wallets.save)}</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2.5">
+                  <p class="text-[10px] text-forest-100 font-medium">🌱 Berbagi</p>
+                  <p class="text-xs font-extrabold tabular-nums mt-0.5">${formatRp(child.wallets.share)}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Actions -->
+          <section class="grid grid-cols-3 gap-2.5">
+            <button onclick="openTransactionModal()" class="bg-white border border-cream-200 rounded-2xl p-3 flex flex-col items-center gap-1.5 shadow-card pressable">
+              <span class="w-9 h-9 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center text-lg">💸</span>
+              <span class="text-[11px] font-bold text-forest-900">Catat Uang</span>
+            </button>
+            <button onclick="openAddMissionModal()" class="bg-white border border-cream-200 rounded-2xl p-3 flex flex-col items-center gap-1.5 shadow-card pressable">
+              <span class="w-9 h-9 rounded-xl bg-honey-100 text-honey-700 flex items-center justify-center text-lg">⭐</span>
+              <span class="text-[11px] font-bold text-forest-900">Buat Misi</span>
+            </button>
+            <button onclick="openAddGoalModal()" class="bg-white border border-cream-200 rounded-2xl p-3 flex flex-col items-center gap-1.5 shadow-card pressable">
+              <span class="w-9 h-9 rounded-xl bg-coral-50 text-coral-600 flex items-center justify-center text-lg">🎯</span>
+              <span class="text-[11px] font-bold text-forest-900">Target Baru</span>
+            </button>
+          </section>
+
+          <!-- Needs Approval Alert Banner (Misi / Permintaan Anak) -->
+          ${pendingMissions.length > 0 ? `
+            <section class="bg-honey-100 border border-honey-300 rounded-2xl p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-honey-700 mb-1">
+                    ● Menunggu Persetujuan
+                  </span>
+                  <h3 class="text-sm font-extrabold text-forest-900">${pendingMissions[0].title}</h3>
+                  <p class="text-xs text-forest-900/70 mt-0.5">Imbalan: <strong>${formatRp(pendingMissions[0].reward_amount)}</strong> → ${getWalletMeta(pendingMissions[0].wallet_type).label}</p>
+                </div>
+                <button onclick="approveMission('${pendingMissions[0].id}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-forest-700 text-cream-50 text-xs font-bold pressable">
+                  Setujui
+                </button>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- Permintaan Uang Anak (Usulan Fase Berikutnya - PRD 9.14) -->
+          ${pendingRequests.length > 0 ? `
+            <section class="bg-skysoft-100 border border-skysoft-500/20 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-skysoft-500">Permintaan Uang • ${child.name}</span>
+                <span class="text-xs font-extrabold text-forest-900">${formatRp(pendingRequests[0].amount)}</span>
+              </div>
+              <p class="text-xs text-forest-900/80 mb-3">"${pendingRequests[0].reason}"</p>
+              <div class="flex gap-2">
+                <button onclick="decideRequest('${pendingRequests[0].id}', 'approved')" class="flex-1 py-2 rounded-xl bg-forest-700 text-white text-xs font-bold pressable">Setujui</button>
+                <button onclick="decideRequest('${pendingRequests[0].id}', 'rejected')" class="flex-1 py-2 rounded-xl bg-white border border-cream-200 text-coral-600 text-xs font-bold pressable">Tolak</button>
+              </div>
+              <p class="text-[10px] text-forest-900/50 mt-2">Catatan: Persetujuan tidak menambah saldo otomatis sampai uang dicatat.</p>
+            </section>
+          ` : ''}
+
+          <!-- Active Savings Goal Highlight -->
+          ${activeGoal ? (() => {
+            const pct = Math.min(100, Math.round((activeGoal.current_amount / activeGoal.target_amount) * 100));
+            const icon = getGoalIcon(activeGoal.icon);
+            return `
+              <section class="bg-white border border-cream-200 rounded-3xl p-4 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-honey-100 flex items-center justify-center text-xl">${icon.emoji}</span>
+                    <div>
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-forest-900/50">Target Aktif</p>
+                      <h3 class="text-sm font-extrabold text-forest-900">${activeGoal.title}</h3>
+                    </div>
+                  </div>
+                  <span class="text-sm font-extrabold text-forest-700">${pct}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden mb-2">
+                  <div class="h-full bg-honey-500 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-forest-900 tabular-nums">${formatRp(activeGoal.current_amount)} <span class="font-normal text-forest-900/50">dari ${formatRp(activeGoal.target_amount)}</span></span>
+                  <button onclick="openContributeGoalModal('${activeGoal.id}')" class="font-bold text-forest-700 hover:underline">+ Nabung</button>
+                </div>
+              </section>
+            `;
+          })() : ''}
+
+          <!-- Recent Transactions -->
+          <section>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="font-display text-base font-extrabold text-forest-900">Transaksi Terbaru</h3>
+              <button onclick="state.activeTab='wallet'; render();" class="text-xs font-bold text-forest-600">Lihat semua →</button>
+            </div>
+            ${recentTx.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-cream-200 p-5 text-center text-xs text-forest-900/55">Belum ada transaksi tercatat untuk ${child.name}.</div>
+            ` : `
+              <div class="space-y-2">
+                ${recentTx.map(t => renderTxRow(t)).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderTxRow(t) {
+      const wm = getWalletMeta(t.wallet_type);
+      const isIncome = t.type === 'income';
+      return `
+        <div class="bg-white border border-cream-200/80 rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-xl ${isIncome ? 'bg-forest-50 text-forest-700' : 'bg-coral-50 text-coral-600'} flex items-center justify-center text-base font-bold shrink-0">
+              ${isIncome ? '↓' : '↑'}
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-forest-900 truncate">${t.description}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${wm.badge}">${wm.label}</span>
+                <span class="text-[10px] text-forest-900/45">${formatDateID(t.created_at)}</span>
+              </div>
+            </div>
+          </div>
+          <span class="text-sm font-extrabold tabular-nums shrink-0 ${isIncome ? 'text-forest-600' : 'text-coral-600'}">
+            ${isIncome ? '+' : '-'}${formatRp(t.amount)}
+          </span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: DOMPET & RIWAYAT TRANSAKSI (PRD 9.9)
+    // =========================================================================
+    function renderWalletTab(child) {
+      if (!child) return renderHomeTab(null);
+      const txs = state.transactions
+        .filter(t => t.child_id === child.id)
+        .filter(t => state.walletFilter === 'all' || t.wallet_type === state.walletFilter)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      return `
+        <div class="anim-up space-y-4">
+          ${renderChildSwitcher(child)}
+
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl font-extrabold text-forest-900">Tiga Dompet</h2>
+            <button onclick="openTransactionModal()" class="px-3.5 py-2 rounded-xl bg-forest-700 text-cream-50 text-xs font-bold shadow-sm pressable">
+              + Catat Transaksi
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            ${['spend', 'save', 'share'].map(type => {
+              const meta = getWalletMeta(type);
+              const bal = child.wallets[type] || 0;
+              return `
+                <div class="${meta.bg} border ${meta.border} rounded-2xl p-4 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl">${meta.icon}</span>
+                    <div>
+                      <h3 class="font-bold text-forest-900 text-sm">${meta.label}</h3>
+                      <p class="text-[11px] text-forest-900/60">${meta.desc}</p>
+                    </div>
+                  </div>
+                  <p class="font-display text-lg font-extrabold tabular-nums ${meta.color}">${formatRp(bal)}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Filter Riwayat -->
+          <div class="pt-2">
+            <h3 class="font-display text-base font-extrabold text-forest-900 mb-2.5">Riwayat Transaksi</h3>
+            <div class="flex items-center gap-2 overflow-x-auto pb-2" style="scrollbar-width:none">
+              ${[
+                { id: 'all', label: 'Semua' },
+                { id: 'spend', label: 'Jajan' },
+                { id: 'save', label: 'Tabungan' },
+                { id: 'share', label: 'Berbagi' },
+              ].map(f => `
+                <button onclick="state.walletFilter='${f.id}'; render();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border pressable ${state.walletFilter === f.id ? 'bg-forest-900 text-white border-forest-900' : 'bg-white text-forest-900/70 border-cream-200'}">
+                  ${f.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2 mt-1">
+              ${txs.length === 0 ? `
+                <div class="bg-white rounded-2xl border border-cream-200 p-6 text-center text-xs text-forest-900/55">Tidak ada transaksi pada filter ini.</div>
+              ` : txs.map(t => renderTxRow(t)).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: MISI & PERSETUJUAN (PRD 9.10)
+    // =========================================================================
+    function renderMissionTab(child) {
+      if (!child) return renderHomeTab(null);
+      const list = state.missions.filter(m => m.child_id === child.id);
+      const statusBadge = {
+        active: `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-700">● Aktif</span>`,
+        pending_approval: `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-honey-100 text-honey-700">● Menunggu Persetujuan</span>`,
+        completed: `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cream-200 text-forest-900/70">✓ Selesai</span>`,
+        cancelled: `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-coral-100 text-coral-600">✕ Dibatalkan</span>`,
+      };
+
+      return `
+        <div class="anim-up space-y-4">
+          ${renderChildSwitcher(child)}
+
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-forest-900">Misi ${child.name}</h2>
+              <p class="text-xs text-forest-900/60">Persetujuan orang tua diperlukan sebelum imbalan masuk.</p>
+            </div>
+            <button onclick="openAddMissionModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-forest-700 text-cream-50 text-xs font-bold pressable">
+              + Misi Baru
+            </button>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-cream-200 p-8 text-center">
+              <div class="text-4xl mb-2">⭐</div>
+              <p class="text-sm font-bold text-forest-900">Belum ada misi</p>
+              <p class="text-xs text-forest-900/60 mt-1">Buat misi harian sederhana untuk melatih tanggung jawab anak.</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${list.map(m => `
+                <div class="bg-white border ${m.status === 'pending_approval' ? 'border-honey-300 ring-2 ring-honey-100' : 'border-cream-200'} rounded-2xl p-4 shadow-card">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    ${statusBadge[m.status] || statusBadge.active}
+                    <span class="text-xs font-extrabold text-forest-700 tabular-nums">+${formatRp(m.reward_amount)}</span>
+                  </div>
+                  <h3 class="font-bold text-forest-900 text-sm">${m.title}</h3>
+                  ${m.description ? `<p class="text-xs text-forest-900/65 mt-1">${m.description}</p>` : ''}
+                  <div class="flex items-center justify-between mt-3 pt-3 border-t border-cream-100">
+                    <span class="text-[11px] text-forest-900/55">Dompet: <strong>${getWalletMeta(m.wallet_type).label}</strong></span>
+                    <div class="flex gap-2">
+                      ${m.status === 'pending_approval' ? `
+                        <button onclick="returnMission('${m.id}')" class="px-3 py-1.5 rounded-xl bg-cream-100 text-forest-900 text-xs font-bold pressable">Kembalikan</button>
+                        <button onclick="approveMission('${m.id}')" class="px-3 py-1.5 rounded-xl bg-forest-700 text-white text-xs font-bold pressable">Setujui</button>
+                      ` : m.status === 'active' ? `
+                        <button onclick="cancelMission('${m.id}')" class="text-xs font-bold text-coral-600 px-2 py-1 pressable">Batalkan</button>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: TARGET TABUNGAN (PRD 9.11)
+    // =========================================================================
+    function renderGoalTab(child) {
+      if (!child) return renderHomeTab(null);
+      const goals = state.goals.filter(g => g.child_id === child.id);
+
+      return `
+        <div class="anim-up space-y-4">
+          ${renderChildSwitcher(child)}
+
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-forest-900">Target Tabungan</h2>
+              <p class="text-xs text-forest-900/60">Saldo Tabungan tersedia: <strong class="text-honey-700">${formatRp(child.wallets.save)}</strong></p>
+            </div>
+            <button onclick="openAddGoalModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-forest-700 text-cream-50 text-xs font-bold pressable">
+              + Target
+            </button>
+          </div>
+
+          ${goals.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-cream-200 p-8 text-center">
+              <div class="text-4xl mb-2">🎯</div>
+              <p class="text-sm font-bold text-forest-900">Belum ada target tabungan</p>
+              <p class="text-xs text-forest-900/60 mt-1">Ajak ${child.name} menentukan barang impian untuk ditabung.</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${goals.map(g => {
+                const pct = Math.min(100, Math.round((g.current_amount / g.target_amount) * 100));
+                const icon = getGoalIcon(g.icon);
+                const done = g.current_amount >= g.target_amount;
+                return `
+                  <div class="bg-white border ${done ? 'border-forest-200 bg-forest-50/40' : 'border-cream-200'} rounded-3xl p-4 shadow-card">
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="flex items-center gap-3">
+                        <span class="w-12 h-12 rounded-2xl ${done ? 'bg-forest-100' : 'bg-honey-100'} flex items-center justify-center text-2xl">${icon.emoji}</span>
+                        <div>
+                          <h3 class="font-bold text-forest-900 text-sm">${g.title}</h3>
+                          <span class="text-[11px] font-bold ${done ? 'text-forest-700' : 'text-forest-900/50'}">
+                            ${done ? '🎉 Target Tercapai!' : `Kurang ${formatRp(g.target_amount - g.current_amount)}`}
+                          </span>
+                        </div>
+                      </div>
+                      <span class="font-display text-lg font-extrabold ${done ? 'text-forest-700' : 'text-honey-700'}">${pct}%</span>
+                    </div>
+                    <div class="w-full h-3 bg-cream-100 rounded-full overflow-hidden mb-3">
+                      <div class="h-full ${done ? 'bg-forest-600' : 'bg-honey-500'} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-forest-900 tabular-nums">${formatRp(g.current_amount)} / ${formatRp(g.target_amount)}</span>
+                      ${!done ? `
+                        <button onclick="openContributeGoalModal('${g.id}')" class="px-3.5 py-1.5 rounded-xl bg-honey-300 text-forest-900 text-xs font-extrabold pressable">
+                          + Kontribusi
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 5: PENGATURAN & BANTUAN (PRD 9.13)
+    // =========================================================================
+    function renderSettingsTab() {
+      return `
+        <div class="anim-up space-y-4">
+          <div class="bg-white border border-cream-200 rounded-3xl p-5 flex items-center gap-3.5 shadow-card">
+            <div class="w-14 h-14 rounded-2xl bg-forest-700 text-honey-300 flex items-center justify-center font-display text-xl font-extrabold">
+              ${state.parent.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-display text-lg font-extrabold text-forest-900 truncate">${state.parent.name}</h2>
+              <p class="text-xs text-forest-900/60 truncate">${state.parent.email}</p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-cream-200 rounded-3xl overflow-hidden divide-y divide-cream-100 shadow-card">
+            <button onclick="openEditChildModal(state.activeChildId)" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-cream-50 pressable">
+              <span class="flex items-center gap-3 text-sm font-bold text-forest-900"><span>📷</span> Ganti Foto / Ikon Anak</span>
+              <span class="text-forest-900/40">›</span>
+            </button>
+            <button onclick="openAddChildModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-cream-50 pressable">
+              <span class="flex items-center gap-3 text-sm font-bold text-forest-900"><span>🧒</span> Tambah Profil Anak (${state.children.length})</span>
+              <span class="text-forest-900/40">›</span>
+            </button>
+            <button onclick="openPinSettingsModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-cream-50 pressable">
+              <span class="flex items-center gap-3 text-sm font-bold text-forest-900"><span>🔐</span> PIN Orang Tua (Mode Anak)</span>
+              <span class="text-xs font-bold text-forest-600">${state.parent.pinEnabled ? 'Aktif' : 'Mati'}</span>
+            </button>
+            <button onclick="openPrivacyModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-cream-50 pressable">
+              <span class="flex items-center gap-3 text-sm font-bold text-forest-900"><span>🛡️</span> Kebijakan Privasi & Keamanan</span>
+              <span class="text-forest-900/40">›</span>
+            </button>
+            <button onclick="openResetDemoModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-cream-50 pressable">
+              <span class="flex items-center gap-3 text-sm font-bold text-coral-600"><span>🗑️</span> Hapus Data / Reset Demo</span>
+              <span class="text-coral-500">›</span>
+            </button>
+          </div>
+
+          <button onclick="handleLogout()" class="w-full py-3.5 rounded-2xl bg-white border border-coral-100 text-coral-600 font-bold text-sm pressable">
+            Keluar dari Akun
+          </button>
+
+          <p class="text-center text-[11px] text-forest-900/45 pt-2">
+            Kids Money v1.0 • Edisi Edukasi Keluarga<br/>Bahasa Indonesia • Rupiah (IDR)
+          </p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MODE ANAK (Ramah anak, target sentuh besar, terkunci PIN - PRD 9.12)
+    // =========================================================================
+    function renderChildMode() {
+      const child = getActiveChild();
+      if (!child) {
+        state.mode = 'parent';
+        return renderParentShell();
+      }
+      const missions = state.missions.filter(m => m.child_id === child.id && (m.status === 'active' || m.status === 'pending_approval'));
+      const total = getTotalBalance(child);
+
+      return `
+        <div class="flex-1 bg-forest-50 flex flex-col overflow-hidden">
+          <!-- Child Header -->
+          <header class="bg-honey-300 px-5 pt-5 pb-6 rounded-b-[32px] shadow-sm shrink-0">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                ${renderChildAvatar(child, 'w-12 h-12', 'ring-2 ring-white shadow-sm')}
+                <div>
+                  <p class="text-[11px] font-extrabold text-forest-900/60 uppercase tracking-wide">Mode Anak</p>
+                  <h1 class="font-display text-xl font-extrabold text-forest-900">Hai, ${child.name}! 👋</h1>
+                </div>
+              </div>
+              <button onclick="openExitChildPinModal()" class="px-3 py-2 rounded-full bg-forest-900 text-cream-50 text-xs font-bold flex items-center gap-1.5 pressable">
+                <span>🔒</span> Orang Tua
+              </button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-card">
+              <p class="text-xs font-bold text-forest-900/55 mb-0.5">Total uang kamu sekarang</p>
+              <p class="font-display text-3xl font-extrabold text-forest-900 tabular-nums">${formatRp(total)}</p>
+              <div class="grid grid-cols-3 gap-2 mt-3">
+                <div class="bg-coral-50 rounded-2xl p-2.5 text-center">
+                  <div class="text-lg">🍿</div>
+                  <p class="text-[10px] font-bold text-coral-600">Jajan</p>
+                  <p class="text-[11px] font-extrabold text-forest-900 tabular-nums">${formatRp(child.wallets.spend)}</p>
+                </div>
+                <div class="bg-honey-100 rounded-2xl p-2.5 text-center">
+                  <div class="text-lg">🐷</div>
+                  <p class="text-[10px] font-bold text-honey-700">Tabungan</p>
+                  <p class="text-[11px] font-extrabold text-forest-900 tabular-nums">${formatRp(child.wallets.save)}</p>
+                </div>
+                <div class="bg-forest-50 rounded-2xl p-2.5 text-center">
+                  <div class="text-lg">🌱</div>
+                  <p class="text-[10px] font-bold text-forest-700">Berbagi</p>
+                  <p class="text-[11px] font-extrabold text-forest-900 tabular-nums">${formatRp(child.wallets.share)}</p>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Child Scroll Area -->
+          <main class="scroll-area px-5 py-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-extrabold text-forest-900">Misi Kamu ⭐</h2>
+              <button onclick="openChildRequestModal()" class="px-3.5 py-2 rounded-full bg-skysoft-500 text-white text-xs font-bold pressable">
+                + Minta Uang
+              </button>
+            </div>
+
+            ${missions.length === 0 ? `
+              <div class="bg-white rounded-3xl p-6 text-center shadow-card">
+                <div class="text-4xl mb-2">🎉</div>
+                <p class="font-bold text-forest-900">Semua misi selesai!</p>
+                <p class="text-xs text-forest-900/60 mt-1">Hebat sekali. Tunggu misi baru dari Ayah/Ibu ya.</p>
+              </div>
+            ` : missions.map(m => `
+              <div class="bg-white rounded-3xl p-4 shadow-card border-2 ${m.status === 'pending_approval' ? 'border-honey-300' : 'border-transparent'}">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${m.status === 'pending_approval' ? 'bg-honey-100 text-honey-700' : 'bg-forest-100 text-forest-700'}">
+                    ${m.status === 'pending_approval' ? 'Menunggu Ayah/Ibu' : 'Ayo Kerjakan!'}
+                  </span>
+                  <span class="font-display text-base font-extrabold text-forest-700">+${formatRp(m.reward_amount)}</span>
+                </div>
+                <h3 class="font-bold text-forest-900 text-base">${m.title}</h3>
+                ${m.description ? `<p class="text-xs text-forest-900/65 mt-1">${m.description}</p>` : ''}
+                ${m.status === 'active' ? `
+                  <button onclick="submitMissionChild('${m.id}')" class="w-full mt-3 py-3.5 rounded-2xl bg-forest-700 text-cream-50 font-extrabold text-sm shadow-btn pressable">
+                    ✓ Saya sudah selesai!
+                  </button>
+                ` : `
+                  <p class="mt-3 text-center text-xs font-bold text-honey-700 bg-honey-100/60 py-2 rounded-xl">Sudah dikirim. Tunggu persetujuan ya!</p>
+                `}
+              </div>
+            `).join('')}
+          </main>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ACTIONS & BUSINESS LOGIC (Atomic Saldo & Idempotent - PRD 11)
+    // =========================================================================
+    function switchToChildMode() {
+      if (!getActiveChild()) {
+        showToast('Tambahkan profil anak terlebih dahulu.', 'error');
+        return;
+      }
+      state.mode = 'child';
+      saveState();
+      render();
+    }
+
+    function submitMissionChild(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m || m.status !== 'active') return;
+      m.status = 'pending_approval';
+      m.submitted_at = new Date().toISOString();
+      saveState();
+      showToast('Misi dikirim ke Ayah/Ibu!');
+      render();
+    }
+
+    function approveMission(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m || m.status !== 'pending_approval') return; // Idempotent guard
+      const child = state.children.find(c => c.id === m.child_id);
+      if (!child) return;
+
+      m.status = 'completed';
+      m.approved_at = new Date().toISOString();
+      child.wallets[m.wallet_type] = (child.wallets[m.wallet_type] || 0) + m.reward_amount;
+
+      state.transactions.unshift({
+        id: uid('tx'),
+        child_id: child.id,
+        type: 'income',
+        wallet_type: m.wallet_type,
+        amount: m.reward_amount,
+        description: `Imbalan misi: ${m.title}`,
+        created_at: new Date().toISOString(),
+      });
+
+      saveState();
+      showToast(`Misi disetujui! ${formatRp(m.reward_amount)} masuk ke ${getWalletMeta(m.wallet_type).label}.`);
+      render();
+    }
+
+    function returnMission(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m || m.status !== 'pending_approval') return;
+      m.status = 'active';
+      saveState();
+      showToast('Misi dikembalikan untuk diperbaiki.', 'info');
+      render();
+    }
+
+    function cancelMission(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m || m.status !== 'active') return;
+      m.status = 'cancelled';
+      saveState();
+      showToast('Misi dibatalkan.', 'info');
+      render();
+    }
+
+    function decideRequest(id, status) {
+      const r = state.requests.find(x => x.id === id);
+      if (!r || r.status !== 'pending') return;
+      r.status = status;
+      saveState();
+      showToast(status === 'approved' ? 'Permintaan disetujui. Catat transaksi jika uang sudah diberikan.' : 'Permintaan ditolak.', status === 'approved' ? 'success' : 'info');
+      render();
+    }
+
+    // =========================================================================
+    // MODALS (Transaksi, Anak, Misi, Target, PIN, Privasi)
+    // =========================================================================
+    function openTransactionModal() {
+      const child = getActiveChild();
+      if (!child) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">Catat Transaksi • ${child.name}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 text-forest-900 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveTransaction(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-2 p-1 bg-cream-100 rounded-2xl">
+            <label class="cursor-pointer">
+              <input type="radio" name="tx_type" value="income" checked class="peer hidden" />
+              <div class="py-2.5 text-center rounded-xl text-sm font-bold peer-checked:bg-forest-700 peer-checked:text-white text-forest-900/70 transition-all">↓ Pemasukan</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tx_type" value="expense" class="peer hidden" />
+              <div class="py-2.5 text-center rounded-xl text-sm font-bold peer-checked:bg-coral-600 peer-checked:text-white text-forest-900/70 transition-all">↑ Pengeluaran</div>
+            </label>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1.5 uppercase">Pilih Ikon Anak</label>
+            <div class="grid grid-cols-6 gap-2">
+              ${AVATARS.map((a, i) => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="child_avatar" value="${a.id}" ${i === 0 ? 'checked' : ''} class="peer hidden" />
+                  <div class="aspect-square rounded-full flex items-center justify-center border-2 border-transparent peer-checked:border-forest-700" style="background:${a.bg}; color:${a.color}">${a.svg}</div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <button type="submit" class="w-full py-4 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+            Simpan Profil Anak
+          </button>
+        </form>
+      `);
+    }
+
+    function openEditChildModal(childId) {
+      const child = state.children.find(c => c.id === childId) || getActiveChild();
+      if (!child) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">Ganti Foto & Profil</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 font-bold">✕</button>
+        </div>
+        <div class="flex flex-col items-center mb-4">
+          <div id="edit-avatar-preview">${renderChildAvatar(child, 'w-20 h-20', 'ring-4 ring-forest-100')}</div>
+          <label class="mt-3 px-4 py-2 rounded-full bg-forest-100 text-forest-700 text-xs font-extrabold cursor-pointer pressable">
+            📷 Pilih Foto Sendiri
+            <input type="file" accept="image/*" class="hidden" onchange="handleChildPhotoUpload(event, '${child.id}')" />
+          </label>
+          ${child.photoUrl ? `<button type="button" onclick="removeChildPhoto('${child.id}')" class="mt-2 text-[11px] font-bold text-coral-600">Hapus foto & pakai ikon</button>` : ''}
+        </div>
+        <form onsubmit="saveEditChild(event, '${child.id}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Nama Panggilan</label>
+            <input id="edit-child-name" type="text" required value="${child.name}" class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1.5 uppercase">Atau Pilih Ikon Karakter Anak</label>
+            <div class="grid grid-cols-6 gap-2">
+              ${AVATARS.map(a => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="edit_child_avatar" value="${a.id}" ${child.avatar === a.id && !child.photoUrl ? 'checked' : ''} class="peer hidden" />
+                  <div class="aspect-square rounded-full flex items-center justify-center border-2 border-transparent peer-checked:border-forest-700" style="background:${a.bg}; color:${a.color}">${a.svg}</div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <button type="submit" class="w-full py-4 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+            Simpan Perubahan
+          </button>
+        </form>
+      `);
+    }
+
+    function handleChildPhotoUpload(event, childId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const child = state.children.find(c => c.id === childId);
+        if (!child) return;
+        child.photoUrl = e.target.result;
+        saveState();
+        const prev = document.getElementById('edit-avatar-preview');
+        if (prev) prev.innerHTML = renderChildAvatar(child, 'w-20 h-20', 'ring-4 ring-forest-100');
+        showToast('Foto profil anak berhasil dipasang!');
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeChildPhoto(childId) {
+      const child = state.children.find(c => c.id === childId);
+      if (!child) return;
+      child.photoUrl = null;
+      saveState();
+      openEditChildModal(childId);
+      render();
+    }
+
+    function saveEditChild(e, childId) {
+      e.preventDefault();
+      const child = state.children.find(c => c.id === childId);
+      if (!child) return;
+      child.name = document.getElementById('edit-child-name').value.trim() || child.name;
+      const selAvatar = document.querySelector('input[name="edit_child_avatar"]:checked');
+      if (selAvatar) child.avatar = selAvatar.value;
+      saveState();
+      closeModal();
+      showToast('Profil anak diperbarui.');
+      render();
+    }
+
+    function saveChild(e) {
+      e.preventDefault();
+      const name = document.getElementById('child-name').value.trim();
+      const age = document.querySelector('input[name="child_age"]:checked').value;
+      const avatar = document.querySelector('input[name="child_avatar"]:checked').value;
+      const newChild = {
+        id: uid('child'),
+        name,
+        age_group: age,
+        avatar,
+        photoUrl: null,
+        created_at: new Date().toISOString(),
+        wallets: { spend: 0, save: 0, share: 0 },
+      };
+      state.children.push(newChild);
+      state.activeChildId = newChild.id;
+      saveState();
+      closeModal();
+      showToast(`Profil ${name} berhasil dibuat!`);
+      render();
+    }
+
+    function openAddMissionModal() {
+      const child = getActiveChild();
+      if (!child) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">Buat Misi Baru • ${child.name}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveMission(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Judul Misi</label>
+            <input id="ms-title" type="text" required placeholder="Contoh: Bereskan mainan setelah bermain"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Catatan (Opsional)</label>
+            <input id="ms-desc" type="text" placeholder="Detail singkat tugas anak"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Imbalan (Rp)</label>
+              <input id="ms-reward" type="number" min="1000" step="500" required value="10000"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-sm font-extrabold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Masuk Dompet</label>
+              <select id="ms-wallet" class="w-full px-3 py-3 rounded-2xl bg-white border border-cream-200 text-sm font-bold">
+                <option value="save">🐷 Tabungan</option>
+                <option value="spend">🍿 Jajan</option>
+                <option value="share">🌱 Berbagi</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-4 mt-2 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+            Tambahkan Misi
+          </button>
+        </form>
+      `);
+    }
+
+    function saveMission(e) {
+      e.preventDefault();
+      const child = getActiveChild();
+      state.missions.unshift({
+        id: uid('ms'),
+        child_id: child.id,
+        title: document.getElementById('ms-title').value.trim(),
+        description: document.getElementById('ms-desc').value.trim(),
+        reward_amount: Math.round(Number(document.getElementById('ms-reward').value)),
+        wallet_type: document.getElementById('ms-wallet').value,
+        status: 'active',
+        submitted_at: null,
+        approved_at: null,
+      });
+      saveState();
+      closeModal();
+      showToast('Misi baru ditambahkan!');
+      render();
+    }
+
+    function openAddGoalModal() {
+      const child = getActiveChild();
+      if (!child) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">Target Tabungan Baru</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveGoal(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Nama Target</label>
+            <input id="gl-title" type="text" required placeholder="Contoh: Sepatu Olahraga Baru"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Jumlah Target (Rp)</label>
+            <input id="gl-target" type="number" min="1000" step="1000" required placeholder="150000"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-base font-extrabold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1.5 uppercase">Pilih Ikon</label>
+            <div class="grid grid-cols-6 gap-2">
+              ${GOAL_ICONS.map((g, i) => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="gl_icon" value="${g.id}" ${i === 0 ? 'checked' : ''} class="peer hidden" />
+                  <div class="aspect-square rounded-2xl bg-honey-100/70 flex items-center justify-center text-2xl border-2 border-transparent peer-checked:border-forest-700">${g.emoji}</div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <button type="submit" class="w-full py-4 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn pressable">
+            Simpan Target
+          </button>
+        </form>
+      `);
+    }
+
+    function saveGoal(e) {
+      e.preventDefault();
+      const child = getActiveChild();
+      state.goals.unshift({
+        id: uid('gl'),
+        child_id: child.id,
+        title: document.getElementById('gl-title').value.trim(),
+        icon: document.querySelector('input[name="gl_icon"]:checked').value,
+        current_amount: 0,
+        target_amount: Math.round(Number(document.getElementById('gl-target').value)),
+        completed: false,
+      });
+      saveState();
+      closeModal();
+      showToast('Target tabungan dibuat!');
+      render();
+    }
+
+    function openContributeGoalModal(goalId) {
+      const child = getActiveChild();
+      const g = state.goals.find(x => x.id === goalId);
+      if (!child || !g) return;
+      const remaining = g.target_amount - g.current_amount;
+      const maxAllowed = Math.min(child.wallets.save, remaining);
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">Nabung ke Target</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 font-bold">✕</button>
+        </div>
+        <p class="text-sm text-forest-900/75 mb-4">Transfer dari dompet <strong>Tabungan</strong> (${formatRp(child.wallets.save)}) ke target <strong>${g.title}</strong>.</p>
+        <form onsubmit="contributeGoal(event, '${goalId}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Nominal Kontribusi (Maks ${formatRp(maxAllowed)})</label>
+            <input id="cg-amount" type="number" min="100" max="${maxAllowed}" required value="${Math.min(20000, maxAllowed)}"
+              class="w-full px-4 py-3.5 rounded-2xl bg-white border border-cream-200 text-lg font-extrabold tabular-nums" />
+          </div>
+          <button type="submit" ${maxAllowed <= 0 ? 'disabled' : ''} class="w-full py-4 rounded-2xl bg-forest-700 text-cream-50 font-bold text-base shadow-btn disabled:opacity-40 pressable">
+            Tambahkan ke Target
+          </button>
+        </form>
+      `);
+    }
+
+    function contributeGoal(e, goalId) {
+      e.preventDefault();
+      const child = getActiveChild();
+      const g = state.goals.find(x => x.id === goalId);
+      const amount = Math.round(Number(document.getElementById('cg-amount').value));
+      if (!g || amount <= 0 || amount > child.wallets.save) {
+        showToast('Saldo Tabungan tidak mencukupi.', 'error');
+        return;
+      }
+      child.wallets.save -= amount;
+      g.current_amount = Math.min(g.target_amount, g.current_amount + amount);
+      if (g.current_amount >= g.target_amount) g.completed = true;
+
+      state.transactions.unshift({
+        id: uid('tx'),
+        child_id: child.id,
+        type: 'expense',
+        wallet_type: 'save',
+        amount,
+        description: `Kontribusi target: ${g.title}`,
+        created_at: new Date().toISOString(),
+      });
+
+      saveState();
+      closeModal();
+      showToast(g.completed ? `Selamat! Target "${g.title}" tercapai! 🎉` : `Berhasil menabung ${formatRp(amount)} ke target.`);
+      render();
+    }
+
+    function openChildRequestModal() {
+      const child = getActiveChild();
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">Minta Uang ke Ayah/Ibu</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveChildRequest(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Berapa Rupiah?</label>
+            <input id="req-amount" type="number" min="1000" step="500" required placeholder="15000"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-lg font-extrabold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-900/70 mb-1 uppercase">Untuk apa?</label>
+            <input id="req-reason" type="text" required placeholder="Contoh: Beli buku gambar"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-cream-200 text-sm font-medium" />
+          </div>
+          <button type="submit" class="w-full py-4 rounded-2xl bg-skysoft-500 text-white font-bold text-base pressable">
+            Kirim Permintaan
+          </button>
+        </form>
+      `);
+    }
+
+    function saveChildRequest(e) {
+      e.preventDefault();
+      const child = getActiveChild();
+      state.requests.unshift({
+        id: uid('req'),
+        child_id: child.id,
+        amount: Math.round(Number(document.getElementById('req-amount').value)),
+        reason: document.getElementById('req-reason').value.trim(),
+        status: 'pending',
+        created_at: new Date().toISOString(),
+      });
+      saveState();
+      closeModal();
+      showToast('Permintaan dikirim ke Ayah/Ibu!');
+      render();
+    }
+
+    function openExitChildPinModal() {
+      openModal(`
+        <div class="text-center">
+          <div class="w-12 h-12 rounded-2xl bg-forest-100 text-forest-700 flex items-center justify-center text-2xl mx-auto mb-3">🔒</div>
+          <h3 class="font-display text-xl font-extrabold text-forest-900 mb-1">Masukkan PIN Orang Tua</h3>
+          <p class="text-xs text-forest-900/60 mb-4">PIN default demo: <strong>${state.parent.pin}</strong></p>
+          <form onsubmit="verifyExitPin(event)" class="space-y-4">
+            <input id="exit-pin" type="password" inputmode="numeric" maxlength="4" required placeholder="••••"
+              class="w-40 mx-auto text-center tracking-[0.5em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-white border-2 border-cream-200 focus:border-forest-700 focus:outline-none" />
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal()" class="flex-1 py-3.5 rounded-2xl bg-cream-100 font-bold text-sm">Batal</button>
+              <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-forest-700 text-white font-bold text-sm">Buka</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function verifyExitPin(e) {
+      e.preventDefault();
+      const val = document.getElementById('exit-pin').value;
+      if (val === state.parent.pin) {
+        state.mode = 'parent';
+        saveState();
+        closeModal();
+        showToast('Kembali ke Mode Orang Tua');
+        render();
+      } else {
+        showToast('PIN tidak sesuai. Coba lagi.', 'error');
+      }
+    }
+
+    function openPinSettingsModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">PIN Orang Tua</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 font-bold">✕</button>
+        </div>
+        <p class="text-xs text-forest-900/65 mb-4">PIN digunakan untuk keluar dari Mode Anak kembali ke Mode Orang Tua.</p>
+        <form onsubmit="saveNewPin(event)" class="space-y-4">
+          <input id="new-pin" type="password" inputmode="numeric" minlength="4" maxlength="4" required value="${state.parent.pin}"
+            class="w-full px-4 py-3.5 rounded-2xl bg-white border border-cream-200 text-center text-xl font-extrabold tracking-[0.4em]" />
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-forest-700 text-white font-bold text-sm">Simpan PIN</button>
+        </form>
+      `);
+    }
+
+    function saveNewPin(e) {
+      e.preventDefault();
+      state.parent.pin = document.getElementById('new-pin').value;
+      saveState();
+      closeModal();
+      showToast('PIN Orang Tua diperbarui.');
+    }
+
+    function openPrivacyModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display text-xl font-extrabold text-forest-900">Privasi & Keamanan</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream-100 font-bold">✕</button>
+        </div>
+        <div class="text-xs text-forest-900/75 space-y-2.5 leading-relaxed">
+          <p><strong>• Edukasi Keluarga:</strong> Kids Money tidak menyimpan uang sungguhan, tidak memproses pembayaran, dan tidak terhubung ke rekening bank.</p>
+          <p><strong>• Isolasi Data:</strong> Setiap keluarga memiliki akun terpisah. Anak tidak memiliki akses ke email atau pengaturan akun orang tua.</p>
+          <p><strong>• Minimasi Data:</strong> Aplikasi hanya menyimpan nama panggilan anak, kelompok usia, avatar, dan catatan keuangan keluarga.</p>
+        </div>
+        <button onclick="closeModal()" class="w-full mt-5 py-3.5 rounded-2xl bg-forest-700 text-white font-bold text-sm">Mengerti</button>
+      `);
+    }
+
+    function openResetDemoModal() {
+      openModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">⚠️</div>
+          <h3 class="font-display text-xl font-extrabold text-forest-900 mb-2">Reset Data Demo?</h3>
+          <p class="text-xs text-forest-900/65 mb-5">Semua perubahan lokal akan dikembalikan ke data contoh awal PRD.</p>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-3.5 rounded-2xl bg-cream-100 font-bold text-sm">Batal</button>
+            <button onclick="resetAllData()" class="flex-1 py-3.5 rounded-2xl bg-coral-600 text-white font-bold text-sm">Reset</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      closeModal();
+      showToast('Data demo berhasil direset.', 'info');
+      render();
+    }
+
+    function handleLogout() {
+      state.isAuthenticated = false;
+      saveState();
+      currentScreen = 'login';
+      showToast('Anda telah keluar dari akun.', 'info');
+      render();
+    }
+
+    // =========================================================================
+    // BOOTSTRAP APP (Splash → Onboarding / Login / App)
+    // =========================================================================
+    render();
+    setTimeout(() => {
+      if (!state.onboardingDone) {
+        currentScreen = 'onboarding';
+      } else if (!state.isAuthenticated) {
+        currentScreen = 'login';
+      } else {
+        currentScreen = 'app';
+      }
+      render();
+    }, 1100);
+  </script>
+</body>
+</html>
