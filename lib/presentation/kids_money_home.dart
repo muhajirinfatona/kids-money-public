@@ -110,41 +110,64 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
       body: state.children.isEmpty
           ? _noChildren()
           : IndexedStack(index: _tab, children: pages.map((page) => page()).toList()),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (index) => setState(() => _tab = index),
-        backgroundColor: Colors.white,
-        indicatorColor: MoneyUiColors.forest100,
-        destinations: [
-          const NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded, color: MoneyUiColors.forest700),
-              label: 'Beranda'),
-          const NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              selectedIcon: Icon(Icons.account_balance_wallet_rounded,
-                  color: MoneyUiColors.forest700),
-              label: 'Dompet'),
-          NavigationDestination(
-              icon: Badge(
-                  isLabelVisible: pending > 0,
-                  label: Text('$pending'),
-                  child: const Icon(Icons.task_alt_outlined)),
-              selectedIcon: Badge(
-                  isLabelVisible: pending > 0,
-                  label: Text('$pending'),
-                  child: const Icon(Icons.task_alt_rounded,
-                      color: MoneyUiColors.forest700)),
-              label: 'Misi'),
-          const NavigationDestination(
-              icon: Icon(Icons.flag_outlined),
-              selectedIcon: Icon(Icons.flag_rounded, color: MoneyUiColors.forest700),
-              label: 'Target'),
-          const NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded, color: MoneyUiColors.forest700),
-              label: 'Akun'),
-        ],
+      bottomNavigationBar: _htmlBottomNavigation(pending),
+    );
+  }
+
+  Widget _htmlBottomNavigation(int pending) {
+    final items = <({IconData icon, String label})>[
+      (icon: Icons.home_rounded, label: 'Beranda'),
+      (icon: Icons.account_balance_wallet_outlined, label: 'Dompet'),
+      (icon: Icons.task_alt_rounded, label: 'Misi'),
+      (icon: Icons.flag_outlined, label: 'Target'),
+      (icon: Icons.person_outline_rounded, label: 'Akun'),
+    ];
+    return SafeArea(
+      top: false,
+      child: Container(
+        height: 72,
+        padding: const EdgeInsets.fromLTRB(8, 5, 8, 7),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(.97),
+          border: const Border(top: BorderSide(color: MoneyUiColors.cream200)),
+          boxShadow: [BoxShadow(color: MoneyUiColors.forest900.withOpacity(.06), blurRadius: 12, offset: const Offset(0, -3))],
+        ),
+        child: Row(
+          children: List.generate(items.length, (index) {
+            final active = _tab == index;
+            final item = items[index];
+            return Expanded(
+              child: InkWell(
+                onTap: () => setState(() => _tab = index),
+                borderRadius: BorderRadius.circular(18),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: active ? MoneyUiColors.forest100 : Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Icon(item.icon, size: 25, color: active ? MoneyUiColors.forest700 : MoneyUiColors.forest900.withOpacity(.52)),
+                          if (index == 2 && pending > 0)
+                            Positioned(right: -7, top: -5, child: Container(width: 16, height: 16, alignment: Alignment.center, decoration: const BoxDecoration(color: MoneyUiColors.coral600, shape: BoxShape.circle), child: Text('$pending', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)))),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(item.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: active ? MoneyUiColors.forest700 : MoneyUiColors.forest900.withOpacity(.45))),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ),
       ),
     );
   }

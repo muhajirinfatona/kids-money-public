@@ -8,7 +8,9 @@ class MoneyRepository {
   Future<List<ChildProfile>> children() async => (await client.from('children').select('id,name,age_group,avatar').order('created_at')).map((r) => ChildProfile.fromMap(Map<String, dynamic>.from(r))).toList();
 
   Future<ChildProfile> createChild({required String name, required String age, required String avatar}) async {
-    final row = await client.from('children').insert({'name': name.trim(), 'age_group': age.replaceAll('-', '_'), 'avatar': avatar}).select('id,name,age_group,avatar').single();
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) throw StateError('Sesi orang tua sudah berakhir. Silakan masuk kembali.');
+    final row = await client.from('children').insert({'user_id': userId, 'name': name.trim(), 'age_group': age.replaceAll('-', '_'), 'avatar': avatar}).select('id,name,age_group,avatar').single();
     return ChildProfile.fromMap(Map<String, dynamic>.from(row));
   }
 
