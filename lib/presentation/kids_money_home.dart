@@ -36,7 +36,9 @@ class KidsMoneyHome extends StatefulWidget {
 }
 
 class _KidsMoneyHomeState extends State<KidsMoneyHome> {
-  static const _childEmojis = <String>['🧒', '👧', '👦', '🧑🏻', '🧑🏽', '👶', '🙂', '😄', '🤓', '🥳', '🦸', '🧕'];
+  static const _avatarOptions = <String>[
+    'girl_happy', 'boy_happy', 'girl_cute', 'boy_cool', 'kid_person', 'kid_girl_person',
+  ];
   int _tab = 0;
   AppState get state => widget.state;
 
@@ -864,7 +866,7 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
 
   Future<void> _addChild() async {
     final name = TextEditingController();
-    var avatar = '🧒';
+    var avatar = 'girl_happy';
     String? photoPath;
     var age = '5-7';
     final saved = await _showFormSheet(title: 'Tambah profil anak', fields: [
@@ -909,45 +911,74 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
                 if (image != null) onPhoto(image.path);
               },
               icon: const Icon(Icons.photo_library_outlined),
-              label: const Text('Pilih foto'),
+              label: const Text('Pilih Foto Sendiri'),
             )),
-            const SizedBox(width: 8),
-            IconButton.filledTonal(
-              tooltip: 'Ambil foto dengan kamera',
-              onPressed: () async {
-                final image = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 82, maxWidth: 720);
-                if (image != null) onPhoto(image.path);
-              },
-              icon: const Icon(Icons.camera_alt_outlined),
-            ),
           ]),
           const SizedBox(height: 12),
-          const Text('Atau pilih emoji', style: TextStyle(fontSize: 11, color: MoneyUiColors.muted, fontWeight: FontWeight.w700)),
+          const Text('Atau Pilih Ikon Karakter Anak', style: TextStyle(fontSize: 11, color: MoneyUiColors.muted, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
-          Wrap(spacing: 8, runSpacing: 8, children: _childEmojis.map((item) => InkWell(
-            onTap: () { onEmoji(item); onPhoto(null); },
-            borderRadius: BorderRadius.circular(14),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              width: 43,
-              height: 43,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: item == avatar && photoPath == null ? MoneyUiColors.forest100 : Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: item == avatar && photoPath == null ? MoneyUiColors.forest700 : MoneyUiColors.cream200, width: item == avatar && photoPath == null ? 1.5 : 1),
+          GridView.count(
+            crossAxisCount: 6,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            children: _avatarOptions.map((item) => InkWell(
+              onTap: () { onEmoji(item); onPhoto(null); },
+              borderRadius: BorderRadius.circular(99),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _avatarBackground(item),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: item == avatar && photoPath == null ? MoneyUiColors.forest700 : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: Icon(_avatarIcon(item), color: _avatarColor(item), size: 27),
               ),
-              child: Text(item, style: const TextStyle(fontSize: 24)),
-            ),
-          )).toList()),
+            )).toList(),
+          ),
         ],
       );
 
+  IconData _avatarIcon(String id) => switch (id) {
+        'girl_happy' => Icons.face_3_rounded,
+        'boy_happy' => Icons.face_rounded,
+        'girl_cute' => Icons.face_4_rounded,
+        'boy_cool' => Icons.face_6_rounded,
+        'kid_person' => Icons.person_rounded,
+        'kid_girl_person' => Icons.person_3_rounded,
+        _ => Icons.face_rounded,
+      };
+
+  Color _avatarBackground(String id) => switch (id) {
+        'girl_happy' => const Color(0xFFFFE0E6),
+        'boy_happy' => const Color(0xFFE6F2FB),
+        'girl_cute' => MoneyUiColors.honey100,
+        'boy_cool' => MoneyUiColors.forest100,
+        'kid_person' => const Color(0xFFFFE8D6),
+        'kid_girl_person' => const Color(0xFFEDE7F6),
+        _ => MoneyUiColors.forest50,
+      };
+
+  Color _avatarColor(String id) => switch (id) {
+        'girl_happy' => const Color(0xFFC04568),
+        'boy_happy' => const Color(0xFF2B7BB9),
+        'girl_cute' => MoneyUiColors.honey700,
+        'boy_cool' => MoneyUiColors.forest700,
+        'kid_person' => MoneyUiColors.coral600,
+        'kid_girl_person' => const Color(0xFF5E35B1),
+        _ => MoneyUiColors.forest700,
+      };
+
   Widget _avatarPreview({required String avatar, required String? photoPath, double size = 44}) => CircleAvatar(
         radius: size / 2,
-        backgroundColor: MoneyUiColors.forest100,
+        backgroundColor: _avatarBackground(avatar),
         backgroundImage: photoPath == null ? null : Image.file(File(photoPath)).image,
-        child: photoPath == null ? Text(avatar, style: TextStyle(fontSize: size * .46)) : null,
+        child: photoPath == null ? Icon(_avatarIcon(avatar), color: _avatarColor(avatar), size: size * .55) : null,
       );
 
   Future<bool?> _showFormSheet({required String title, required List<Widget> fields}) =>
