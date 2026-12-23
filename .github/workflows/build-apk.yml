@@ -1,4 +1,4 @@
-name: Build Kids Money APK
+name: Build Money Kids APK
 
 on:
   workflow_dispatch:
@@ -27,7 +27,20 @@ jobs:
           cache: true
 
       - name: Generate Android project files
-        run: flutter create --platforms=android --project-name=kids_money --org=com.kidsmoney .
+        run: flutter create --platforms=android --project-name=money_kids --org=com.moneykids .
+
+      - name: Set Money Kids Android app label
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          xml = manifest.read_text()
+          xml, count = re.subn(r'(android:label=")[^"]*(")', r'\1Money Kids\2', xml, count=1)
+          if count != 1:
+              raise SystemExit('Could not set Money Kids Android app label')
+          manifest.write_text(xml)
+          PY
 
       - name: Ensure Android internet permission
         run: |
@@ -101,11 +114,14 @@ jobs:
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose build/app/outputs/flutter-apk/app-release.apk
 
+      - name: Rename APK for Money Kids
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/money-kids.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kids-money-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: money-kids-release-apk
+          path: build/app/outputs/flutter-apk/money-kids.apk
 
       - name: Upload Play Store AAB
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}

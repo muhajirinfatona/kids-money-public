@@ -29,7 +29,7 @@ class KidsMoneyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Kids Money',
+        title: 'Money Kids',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
