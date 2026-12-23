@@ -66,6 +66,23 @@ class KidsMoneyApp extends StatelessWidget {
                   const BorderSide(color: MoneyUiColors.forest700, width: 1.6),
             ),
           ),
+          navigationBarTheme: NavigationBarThemeData(
+            height: 72,
+            backgroundColor: Colors.white,
+            elevation: 8,
+            shadowColor: MoneyUiColors.forest900.withOpacity(.08),
+            indicatorColor: MoneyUiColors.forest100,
+            labelTextStyle: MaterialStateProperty.resolveWith((states) {
+              final selected = states.contains(MaterialState.selected);
+              return TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected
+                    ? MoneyUiColors.forest700
+                    : MoneyUiColors.forest900.withOpacity(.48),
+              );
+            }),
+          ),
           filledButtonTheme: FilledButtonThemeData(
             style: FilledButton.styleFrom(
               backgroundColor: MoneyUiColors.forest700,

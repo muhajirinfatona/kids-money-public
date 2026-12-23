@@ -61,17 +61,21 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
         backgroundColor: MoneyUiColors.cream50,
         foregroundColor: MoneyUiColors.forest900,
         elevation: 0,
-        titleSpacing: 18,
+        titleSpacing: 20,
         title: Row(children: [
           Container(
-            width: 38,
-            height: 38,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: MoneyUiColors.forest700,
               borderRadius: BorderRadius.circular(13),
             ),
             padding: const EdgeInsets.all(6),
-            child: Image.asset('assets/branding/kids_money_logo.png', fit: BoxFit.contain),
+            child: Image.asset(
+              'assets/branding/kids_money_logo.png',
+              fit: BoxFit.contain,
+              semanticLabel: 'Logo Kids Money',
+            ),
           ),
           const SizedBox(width: 10),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -215,13 +219,13 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
         color: MoneyUiColors.forest700,
         onRefresh: state.load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
           children: children,
         ),
       );
 
   Widget _childSwitcher() => SizedBox(
-        height: 48,
+        height: 50,
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [
@@ -243,7 +247,11 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
                       color: selected ? Colors.white : MoneyUiColors.forest900,
                       fontWeight: FontWeight.w700),
                   side: BorderSide(
-                      color: selected ? MoneyUiColors.forest700 : MoneyUiColors.cream200),
+                    color: selected
+                        ? MoneyUiColors.forest700
+                        : MoneyUiColors.cream200,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
               );
             }),
@@ -265,6 +273,60 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
         .toList();
     return _pageList([
       _childSwitcher(),
+      const SizedBox(height: 18),
+      Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Ringkasan keluarga',
+                  style: TextStyle(
+                    fontSize: 22,
+                    height: 1.1,
+                    fontWeight: FontWeight.w900,
+                    color: MoneyUiColors.forest900,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'Pantau kebiasaan uang ${child.name} dengan tenang.',
+                  style: const TextStyle(
+                    color: MoneyUiColors.muted,
+                    fontSize: 12.5,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: MoneyUiColors.forest50,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: MoneyUiColors.forest100),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.shield_outlined,
+                    size: 14, color: MoneyUiColors.forest700),
+                SizedBox(width: 4),
+                Text(
+                  'Aman',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: MoneyUiColors.forest700,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
       const SizedBox(height: 16),
       _balanceHero(child.name, child.avatar, balance),
       const SizedBox(height: 16),
