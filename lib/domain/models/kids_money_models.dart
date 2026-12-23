@@ -4,17 +4,27 @@ enum TransactionType { income, expense }
 enum TaskStatus { active, waitingApproval, completed }
 
 class ChildProfile {
-  const ChildProfile({required this.id, required this.name, required this.age, required this.avatar});
+  const ChildProfile({required this.id, required this.name, required this.age, required this.avatar, this.photoPath});
   final String id;
   final String name;
   final String age;
   final String avatar;
+  final String? photoPath;
+
+  ChildProfile copyWith({String? photoPath}) => ChildProfile(
+        id: id,
+        name: name,
+        age: age,
+        avatar: avatar,
+        photoPath: photoPath ?? this.photoPath,
+      );
 
   factory ChildProfile.fromMap(Map<String, dynamic> map) => ChildProfile(
         id: map['id'].toString(),
         name: map['name'] as String? ?? 'Anak',
         age: (map['age_group'] as String? ?? '5_7').replaceAll('_', '-'),
         avatar: map['avatar'] as String? ?? '🙂',
+        photoPath: map['photo_path'] as String?,
       );
 }
 

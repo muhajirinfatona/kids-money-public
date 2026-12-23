@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../application/app_state.dart';
 import '../domain/models/kids_money_models.dart';
@@ -33,6 +36,7 @@ class KidsMoneyHome extends StatefulWidget {
 }
 
 class _KidsMoneyHomeState extends State<KidsMoneyHome> {
+  static const _childEmojis = <String>['🧒', '👧', '👦', '🧑🏻', '🧑🏽', '👶', '🙂', '😄', '🤓', '🥳', '🦸', '🧕'];
   int _tab = 0;
   AppState get state => widget.state;
 
@@ -328,7 +332,7 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
         ],
       ),
       const SizedBox(height: 16),
-      _balanceHero(child.name, child.avatar, balance),
+      _balanceHero(child.name, child.avatar, balance, photoPath: child.photoPath),
       const SizedBox(height: 16),
       Row(children: [
         _quickAction(Icons.swap_vert_rounded, 'Catat Uang', MoneyUiColors.forest100,
@@ -359,7 +363,7 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
     ]);
   }
 
-  Widget _balanceHero(String name, String avatar, WalletBalance balance) => Container(
+  Widget _balanceHero(String name, String avatar, WalletBalance balance, {String? photoPath}) => Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: MoneyUiColors.forest700,
@@ -371,11 +375,7 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: MoneyUiColors.cream50,
-              child: Text(avatar, style: const TextStyle(fontSize: 23)),
-            ),
+            _avatarPreview(avatar: avatar, photoPath: photoPath, size: 44),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Total saldo $name',
@@ -636,7 +636,7 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
       ...state.children.map((child) => Card(
         color: Colors.white,
         child: ListTile(
-          leading: CircleAvatar(backgroundColor: MoneyUiColors.forest50, child: Text(child.avatar)),
+          leading: _avatarPreview(avatar: child.avatar, photoPath: child.photoPath),
           title: Text(child.name, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('Usia ${child.age} tahun'),
           trailing: Text(_rupiah(state.balances[child.id]?.total ?? 0), style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -680,7 +680,7 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(color: MoneyUiColors.forest700, borderRadius: BorderRadius.circular(24)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(child.avatar, style: const TextStyle(fontSize: 40)),
+            _avatarPreview(avatar: child.avatar, photoPath: child.photoPath, size: 76),
             const SizedBox(height: 8),
             const Text('Total uang kamu', style: TextStyle(color: MoneyUiColors.forest100)),
             Text(_rupiah(state.selectedBalance.total), style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
@@ -864,7 +864,8 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
 
   Future<void> _addChild() async {
     final name = TextEditingController();
-    final avatar = TextEditingController(text: '🧒');
+    var avatar = '🧒';
+    String? photoPath;
     var age = '5-7';
     final saved = await _showFormSheet(title: 'Tambah profil anak', fields: [
       TextField(controller: name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Nama anak', prefixIcon: Icon(Icons.person_outline_rounded))),
@@ -876,19 +877,78 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
         onChanged: (value) => setLocal(() => age = value ?? age),
       )),
       const SizedBox(height: 12),
-      TextField(controller: avatar, decoration: const InputDecoration(labelText: 'Emoji avatar', prefixIcon: Icon(Icons.face_rounded))),
+      StatefulBuilder(builder: (context, setLocal) => _avatarPicker(
+        avatar: avatar,
+        photoPath: photoPath,
+        onEmoji: (value) => setLocal(() => avatar = value),
+        onPhoto: (value) => setLocal(() => photoPath = value),
+      )),
     ]);
     if (saved == true) {
       try {
-        await state.addChild(name.text, age, avatar.text.trim().isEmpty ? '🧒' : avatar.text.trim());
+        await state.addChild(name.text, age, avatar, photoPath: photoPath);
         _snack('Profil anak berhasil dibuat.');
       } catch (error) {
         _snack(_cleanError(error), error: true);
       }
     }
     name.dispose();
-    avatar.dispose();
   }
+
+  Widget _avatarPicker({required String avatar, required String? photoPath, required ValueChanged<String> onEmoji, required ValueChanged<String?> onPhoto}) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Avatar anak', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: MoneyUiColors.forest900.withOpacity(.72))),
+          const SizedBox(height: 8),
+          Row(children: [
+            _avatarPreview(avatar: avatar, photoPath: photoPath, size: 58),
+            const SizedBox(width: 12),
+            Expanded(child: OutlinedButton.icon(
+              onPressed: () async {
+                final image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 82, maxWidth: 720);
+                if (image != null) onPhoto(image.path);
+              },
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('Pilih foto'),
+            )),
+            const SizedBox(width: 8),
+            IconButton.filledTonal(
+              tooltip: 'Ambil foto dengan kamera',
+              onPressed: () async {
+                final image = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 82, maxWidth: 720);
+                if (image != null) onPhoto(image.path);
+              },
+              icon: const Icon(Icons.camera_alt_outlined),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          const Text('Atau pilih emoji', style: TextStyle(fontSize: 11, color: MoneyUiColors.muted, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
+          Wrap(spacing: 8, runSpacing: 8, children: _childEmojis.map((item) => InkWell(
+            onTap: () { onEmoji(item); onPhoto(null); },
+            borderRadius: BorderRadius.circular(14),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: 43,
+              height: 43,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: item == avatar && photoPath == null ? MoneyUiColors.forest100 : Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: item == avatar && photoPath == null ? MoneyUiColors.forest700 : MoneyUiColors.cream200, width: item == avatar && photoPath == null ? 1.5 : 1),
+              ),
+              child: Text(item, style: const TextStyle(fontSize: 24)),
+            ),
+          )).toList()),
+        ],
+      );
+
+  Widget _avatarPreview({required String avatar, required String? photoPath, double size = 44}) => CircleAvatar(
+        radius: size / 2,
+        backgroundColor: MoneyUiColors.forest100,
+        backgroundImage: photoPath == null ? null : Image.file(File(photoPath)).image,
+        child: photoPath == null ? Text(avatar, style: TextStyle(fontSize: size * .46)) : null,
+      );
 
   Future<bool?> _showFormSheet({required String title, required List<Widget> fields}) =>
       showModalBottomSheet<bool>(
