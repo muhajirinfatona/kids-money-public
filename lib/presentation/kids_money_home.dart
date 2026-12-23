@@ -303,62 +303,8 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
     return _pageList([
       _childSwitcher(),
       const SizedBox(height: 18),
-      Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Ringkasan keluarga',
-                  style: TextStyle(
-                    fontSize: 22,
-                    height: 1.1,
-                    fontWeight: FontWeight.w900,
-                    color: MoneyUiColors.forest900,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  'Pantau kebiasaan uang ${child.name} dengan tenang.',
-                  style: const TextStyle(
-                    color: MoneyUiColors.muted,
-                    fontSize: 12.5,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: MoneyUiColors.forest50,
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: MoneyUiColors.forest100),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.shield_outlined,
-                    size: 14, color: MoneyUiColors.forest700),
-                SizedBox(width: 4),
-                Text(
-                  'Aman',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: MoneyUiColors.forest700,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 16),
-      _balanceHero(child.name, child.avatar, balance, photoPath: child.photoPath),
-      const SizedBox(height: 16),
+      _balanceHero(child.name, child.age, child.avatar, balance, photoPath: child.photoPath),
+      const SizedBox(height: 20),
       Row(children: [
         _quickAction(Icons.swap_vert_rounded, 'Catat Uang', MoneyUiColors.forest100,
             MoneyUiColors.forest700, _addTransaction),
@@ -388,31 +334,27 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
     ]);
   }
 
-  Widget _balanceHero(String name, String avatar, WalletBalance balance, {String? photoPath}) => Container(
+  Widget _balanceHero(String name, String age, String avatar, WalletBalance balance, {String? photoPath}) => Container(
+        clipBehavior: Clip.antiAlias,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: MoneyUiColors.forest700,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(28),
           boxShadow: [BoxShadow(
               color: MoneyUiColors.forest900.withOpacity(.14),
-              blurRadius: 18,
-              offset: const Offset(0, 7))],
+              blurRadius: 22,
+              offset: const Offset(0, 10))],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Stack(children: [
+          Positioned(right: -32, top: -32, child: Container(width: 128, height: 128, decoration: BoxDecoration(color: MoneyUiColors.forest600.withOpacity(.6), shape: BoxShape.circle))),
+          Positioned(left: -24, bottom: -42, child: Container(width: 96, height: 96, decoration: BoxDecoration(color: MoneyUiColors.honey500.withOpacity(.15), shape: BoxShape.circle))),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            _avatarPreview(avatar: avatar, photoPath: photoPath, size: 44),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Total saldo $name',
-                  style: const TextStyle(color: MoneyUiColors.forest100, fontSize: 12)),
-              Text(_rupiah(balance.total),
-                  style: const TextStyle(
-                      color: MoneyUiColors.cream50,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -.4)),
-            ])),
+            Expanded(child: Text('Total saldo $name', style: const TextStyle(color: MoneyUiColors.forest100, fontSize: 12, fontWeight: FontWeight.w600))),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(99)), child: Text('Usia $age th', style: const TextStyle(color: MoneyUiColors.cream50, fontSize: 10, fontWeight: FontWeight.w700))),
           ]),
+          const SizedBox(height: 4),
+          Text(_rupiah(balance.total), style: const TextStyle(color: MoneyUiColors.cream50, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: -.5)),
           const SizedBox(height: 18),
           Row(children: [
             _walletMini('Jajan', balance.spend, Icons.fastfood_rounded, MoneyUiColors.coral100),
@@ -421,6 +363,7 @@ class _KidsMoneyHomeState extends State<KidsMoneyHome> {
             const SizedBox(width: 8),
             _walletMini('Berbagi', balance.share, Icons.volunteer_activism_rounded, MoneyUiColors.forest100),
           ]),
+        ]),
         ]),
       );
 
