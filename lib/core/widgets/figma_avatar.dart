@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -15,7 +17,7 @@ class AvatarColorOption {
   final Color fg;
 }
 
-/// Pilihan warna avatar bersih tanpa gambar hewan (maksimal 3 warna utama).
+/// Pilihan warna avatar bersih (maksimal 3 warna utama).
 const kAvatarColors = <AvatarColorOption>[
   AvatarColorOption(
     id: 'blue',
@@ -37,7 +39,7 @@ const kAvatarColors = <AvatarColorOption>[
   ),
 ];
 
-/// Avatar inisial modern yang bersih (tanpa hewan atau emoji).
+/// Avatar lingkaran: mendukung foto profil (base64 data URI) maupun inisial.
 class FigmaAvatar extends StatelessWidget {
   const FigmaAvatar({
     required this.avatar,
@@ -54,16 +56,44 @@ class FigmaAvatar extends StatelessWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
 
-  static AvatarColorOption _resolveColor(String value) {
-    final lower = value.trim().toLowerCase();
-    return switch (lower) {
-      'amber' || 'duck' || 'fox' || 'tiger' || '👧🏻' => kAvatarColors[1],
-      'neutral' || 'bear' || 'walrus' || '👩🏻' => kAvatarColors[2],
-      _ => kAvatarColors[0],
+  static Uint8List? decodePhotoBytes(String value) {
+    if (!value.startsWith('data:image/')) return null;
+    final commaIdx = value.indexOf(',');
+    if (commaIdx < 0 || commaIdx + 1 >= value.length) return null;
+    try {
+      return base64Decode(value.substring(commaIdx + 1));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static IconData? resolvePersonIcon(String value) {
+    return switch (value.trim().toLowerCase()) {
+      'person_1' => Icons.face_rounded,
+      'person_2' => Icons.face_2_rounded,
+      'person_3' => Icons.face_3_rounded,
+      'person_4' => Icons.face_6_rounded,
+      _ => null,
     };
   }
 
+  static AvatarColorOption _resolveColor(String value) {
+    final lower = value.trim().toLowerCase();
+    if (lower.endsWith('_amber') ||
+        lower == 'amber' ||
+        lower == 'person_2') {
+      return kAvatarColors[1];
+    }
+    if (lower.endsWith('_neutral') ||
+        lower == 'neutral' ||
+        lower == 'person_3') {
+      return kAvatarColors[2];
+    }
+    return kAvatarColors[0];
+  }
+
   String _initialText() {
+    if (resolvePersonIcon(avatar) != null) return '';
     final trimmedName = name?.trim() ?? '';
     if (trimmedName.isNotEmpty) {
       return trimmedName[0].toUpperCase();
@@ -77,9 +107,30 @@ class FigmaAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final photoBytes = decodePhotoBytes(avatar);
+    if (photoBytes != null) {
+      return Container(
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.parentSurfaceSubtle,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Image.memory(
+          photoBytes,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+        ),
+      );
+    }
+
     final palette = _resolveColor(avatar);
     final bg = backgroundColor ?? palette.bg;
     final fg = foregroundColor ?? palette.fg;
+    final personIcon = resolvePersonIcon(avatar);
     final initial = _initialText();
 
     return Container(
@@ -90,20 +141,26 @@ class FigmaAvatar extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
-      child: initial.isNotEmpty
-          ? Text(
-              initial,
-              style: TextStyle(
-                fontSize: size * 0.42,
-                fontWeight: FontWeight.w600,
-                color: fg,
-              ),
-            )
-          : Icon(
-              Icons.person_rounded,
-              size: size * 0.52,
+      child: personIcon != null
+          ? Icon(
+              personIcon,
+              size: size * 0.56,
               color: fg,
-            ),
+            )
+          : initial.isNotEmpty
+              ? Text(
+                  initial,
+                  style: TextStyle(
+                    fontSize: size * 0.42,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                )
+              : Icon(
+                  Icons.person_rounded,
+                  size: size * 0.52,
+                  color: fg,
+                ),
     );
   }
 }

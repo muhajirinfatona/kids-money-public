@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../application/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/figma_avatar.dart';
@@ -23,10 +25,18 @@ class _AddChildSheet extends StatefulWidget {
 class _AddChildSheetState extends State<_AddChildSheet> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _picker = ImagePicker();
 
   static const _ageGroups = ['5-7', '8-10', '11-13', '14+'];
+  static const _personPresets = [
+    'person_1',
+    'person_2',
+    'person_3',
+    'person_4',
+  ];
 
-  String _selectedColor = kAvatarColors.first.id;
+  String _selectedAvatar = kAvatarColors.first.id;
+  String? _photoDataUri;
   String _selectedAge = _ageGroups[1];
   bool _isSaving = false;
 
@@ -34,6 +44,31 @@ class _AddChildSheetState extends State<_AddChildSheet> {
   void dispose() {
     _nameController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhoto() async {
+    try {
+      final file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 256,
+        maxHeight: 256,
+        imageQuality: 75,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _photoDataUri = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal mengambil foto dari galeri.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Future<void> _submit() async {
@@ -45,7 +80,7 @@ class _AddChildSheetState extends State<_AddChildSheet> {
     await state.addChild(
       name: name,
       age: _selectedAge,
-      avatar: _selectedColor,
+      avatar: _photoDataUri ?? _selectedAvatar,
     );
 
     if (!mounted) return;
@@ -60,6 +95,8 @@ class _AddChildSheetState extends State<_AddChildSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final previewAvatar = _photoDataUri ?? _selectedAvatar;
+
     return ParentSheetContainer(
       title: 'Tambah profil anak',
       child: Form(
@@ -67,9 +104,41 @@ class _AddChildSheetState extends State<_AddChildSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                FigmaAvatar(
+                  avatar: previewAvatar,
+                  name: _nameController.text,
+                  size: 56,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _pickPhoto,
+                        icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                        label: Text(
+                          _photoDataUri == null ? 'Pilih foto' : 'Ganti foto',
+                        ),
+                      ),
+                      if (_photoDataUri != null)
+                        TextButton(
+                          onPressed: () => setState(() => _photoDataUri = null),
+                          child: const Text('Hapus'),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _nameController,
               textCapitalization: TextCapitalization.words,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 labelText: 'Nama anak',
                 hintText: 'Contoh: Raka',
@@ -82,28 +151,57 @@ class _AddChildSheetState extends State<_AddChildSheet> {
                 return null;
               },
             ),
-            const SizedBox(height: 16),
-            const Text('Warna profil', style: AppTextStyles.title),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: kAvatarColors.map((opt) {
-                final selected = opt.id == _selectedColor;
-                return ChoiceChip(
-                  selected: selected,
-                  label: Text(opt.label),
-                  avatar: FigmaAvatar(
-                    avatar: opt.id,
-                    name: _nameController.text.isNotEmpty
-                        ? _nameController.text
-                        : opt.label,
-                    size: 24,
-                  ),
-                  onSelected: (_) => setState(() => _selectedColor = opt.id),
-                );
-              }).toList(),
-            ),
+            if (_photoDataUri == null) ...[
+              const SizedBox(height: 16),
+              const Text('Avatar & warna', style: AppTextStyles.title),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ...kAvatarColors.map((opt) {
+                    final selected = opt.id == _selectedAvatar;
+                    return ChoiceChip(
+                      selected: selected,
+                      showCheckmark: false,
+                      label: Text(opt.label),
+                      avatar: FigmaAvatar(
+                        avatar: opt.id,
+                        name: _nameController.text.isNotEmpty
+                            ? _nameController.text
+                            : opt.label,
+                        size: 24,
+                      ),
+                      onSelected: (_) =>
+                          setState(() => _selectedAvatar = opt.id),
+                    );
+                  }),
+                  ..._personPresets.map((preset) {
+                    final selected = preset == _selectedAvatar;
+                    return InkWell(
+                      onTap: () => setState(() => _selectedAvatar = preset),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selected
+                                ? AppColors.brandPrimary
+                                : AppColors.parentBorder,
+                            width: selected ? 2 : 1,
+                          ),
+                        ),
+                        child: FigmaAvatar(
+                          avatar: preset,
+                          size: 36,
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             const Text('Usia', style: AppTextStyles.title),
             const SizedBox(height: 8),
