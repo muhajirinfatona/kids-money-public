@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/supabase_config.dart';
@@ -338,12 +339,18 @@ class _AuthPageState extends State<AuthPage> {
                                     _isRegister ? 'Daftar Akun' : 'Masuk',
                                   ),
                           ),
-                          const SizedBox(height: 10),
-                          OutlinedButton.icon(
-                            onPressed: _isSubmitting ? null : _enterDemo,
-                            icon: const Icon(Icons.play_circle_outline_rounded),
-                            label: const Text('Masuk Mode Demo (Tanpa Akun)'),
-                          ),
+                          if (!kReleaseMode) ...[
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: _isSubmitting ? null : _enterDemo,
+                              icon: const Icon(
+                                Icons.play_circle_outline_rounded,
+                              ),
+                              label: const Text(
+                                'Masuk Mode Demo (Tanpa Akun)',
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
