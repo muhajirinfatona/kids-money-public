@@ -1,12 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:kids_money/application/app_state.dart';
 import 'package:kids_money/core/utils/error_messages.dart';
 import 'package:kids_money/core/utils/formatters.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:kids_money/domain/models/kids_money_models.dart';
 import 'package:kids_money/main.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({});
+  });
   group('AppErrorFormatter', () {
     test('translates auth and network errors into clear Indonesian', () {
       expect(
