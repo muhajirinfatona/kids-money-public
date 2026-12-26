@@ -130,7 +130,7 @@ class _ParentTopHeader extends StatelessWidget {
           Row(
             children: [
               FigmaAvatar(
-                avatar: 'neutral',
+                avatar: state.parentAvatar,
                 name: state.parentDisplayName,
                 size: 44,
               ),

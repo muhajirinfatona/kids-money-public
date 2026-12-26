@@ -5,6 +5,7 @@ import '../../../core/config/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/figma_avatar.dart';
+import '../sheets/edit_parent_profile_sheet.dart';
 import '../sheets/parent_settings_sheet.dart';
 import '../sheets/privacy_help_sheet.dart';
 
@@ -45,10 +46,11 @@ class ParentChildrenTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         AppCard(
+          onTap: () => showEditParentProfileSheet(context),
           child: Row(
             children: [
               FigmaAvatar(
-                avatar: 'neutral',
+                avatar: state.parentAvatar,
                 name: state.parentDisplayName,
                 size: 52,
               ),
@@ -68,6 +70,15 @@ class ParentChildrenTab extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                onPressed: () => showEditParentProfileSheet(context),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 20,
+                  color: AppColors.brandPrimary,
+                ),
+                tooltip: 'Edit profil',
               ),
             ],
           ),

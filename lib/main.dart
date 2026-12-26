@@ -25,6 +25,11 @@ String _resolveParentName(User? user) {
   return 'Orang Tua';
 }
 
+String? _resolveParentAvatar(User? user) {
+  final avatar = user?.userMetadata?['avatar']?.toString().trim() ?? '';
+  return avatar.isEmpty ? null : avatar;
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SupabaseConfig.validate();
@@ -54,6 +59,7 @@ Future<void> main() async {
     appState.enterAuthenticatedSession(
       demoMode: false,
       parentName: _resolveParentName(user),
+      parentAvatar: _resolveParentAvatar(user),
     );
   }
 
@@ -121,11 +127,13 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
 
   Future<void> _onAuthenticated() async {
     String? resolvedName;
+    String? resolvedAvatar;
     if (SupabaseConfig.isConfigured) {
       final client = Supabase.instance.client;
       final user = client.auth.currentUser;
       if (user != null) {
         resolvedName = _resolveParentName(user);
+        resolvedAvatar = _resolveParentAvatar(user);
         final remoteState = AppState(
           repository: SupabaseKidsMoneyRepository(client),
         );
@@ -146,6 +154,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
     _state.enterAuthenticatedSession(
       demoMode: false,
       parentName: resolvedName,
+      parentAvatar: resolvedAvatar,
     );
   }
 

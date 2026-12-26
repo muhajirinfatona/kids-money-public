@@ -20,6 +20,7 @@ class AppState extends ChangeNotifier {
   bool isAuthenticated = false;
   bool isDemoMode = false;
   String parentDisplayName = 'Orang Tua';
+  String parentAvatar = 'neutral';
   String? errorMessage;
 
   List<ChildProfile> children = [];
@@ -520,6 +521,7 @@ class AppState extends ChangeNotifier {
   void enterAuthenticatedSession({
     bool demoMode = false,
     String? parentName,
+    String? parentAvatar,
   }) {
     isAuthenticated = true;
     isDemoMode = demoMode;
@@ -528,6 +530,21 @@ class AppState extends ChangeNotifier {
     } else if (demoMode) {
       parentDisplayName = 'Keluarga Demo';
     }
+    if (parentAvatar != null && parentAvatar.trim().isNotEmpty) {
+      this.parentAvatar = parentAvatar.trim();
+    }
+    notifyListeners();
+  }
+
+  void updateParentProfile({
+    required String name,
+    required String avatar,
+  }) {
+    final trimmed = name.trim();
+    if (trimmed.isNotEmpty) {
+      parentDisplayName = trimmed;
+    }
+    parentAvatar = avatar;
     notifyListeners();
   }
 
