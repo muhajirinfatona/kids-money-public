@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../core/utils/error_messages.dart';
 import '../data/repositories/children_repository.dart';
 import '../domain/models/kids_money_models.dart';
 
@@ -52,7 +53,7 @@ class AppState extends ChangeNotifier {
       }
       isInitialized = true;
     } catch (e) {
-      errorMessage = 'Gagal memuat data: $e';
+      errorMessage = AppErrorFormatter.translate(e);
     } finally {
       isLoading = false;
       notifyListeners();

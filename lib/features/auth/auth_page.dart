@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/supabase_config.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/error_messages.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({
@@ -89,11 +90,11 @@ class _AuthPageState extends State<AuthPage> {
       await widget.onAuthenticated();
     } on AuthException catch (e) {
       if (mounted) {
-        setState(() => _errorText = e.message);
+        setState(() => _errorText = AppErrorFormatter.translate(e));
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _errorText = 'Gagal memproses akun: $e');
+        setState(() => _errorText = AppErrorFormatter.translate(e));
       }
     } finally {
       if (mounted) {

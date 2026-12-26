@@ -1,10 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_money/application/app_state.dart';
+import 'package:kids_money/core/utils/error_messages.dart';
 import 'package:kids_money/core/utils/formatters.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:kids_money/domain/models/kids_money_models.dart';
 import 'package:kids_money/main.dart';
 
 void main() {
+  group('AppErrorFormatter', () {
+    test('translates auth and network errors into clear Indonesian', () {
+      expect(
+        AppErrorFormatter.translate(
+          const AuthException('Invalid login credentials'),
+        ),
+        contains('Email atau kata sandi salah'),
+      );
+      expect(
+        AppErrorFormatter.translate(
+          const AuthException('Email not confirmed'),
+        ),
+        contains('Email Anda belum dikonfirmasi'),
+      );
+      expect(
+        AppErrorFormatter.translate(
+          const AuthException('User already registered'),
+        ),
+        contains('Email ini sudah terdaftar'),
+      );
+    });
+  });
+
   group('AppFormat.rupiah', () {
     test('formats Indonesian Rupiah with thousand separators', () {
       expect(AppFormat.rupiah(0), 'Rp0');
