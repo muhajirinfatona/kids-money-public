@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../application/app_state.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/figma_avatar.dart';
 import 'sheet_container.dart';
 
 /// Opens a modal bottom sheet to add a new child profile.
@@ -27,10 +28,9 @@ class _AddChildSheetState extends State<_AddChildSheet> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
 
-  static const _avatars = ['🧑🏻', '👧🏻', '👦🏻', '🧒🏻', '🦊', '🐼', '🦁', '🐰'];
   static const _ageGroups = ['5-7', '8-10', '11-13', '14+'];
 
-  String _selectedAvatar = _avatars.first;
+  String _selectedAvatar = kFigmaAvatars.first.id;
   String _selectedAge = _ageGroups[1];
   bool _isSaving = false;
 
@@ -77,28 +77,26 @@ class _AddChildSheetState extends State<_AddChildSheet> {
             Wrap(
               spacing: 10,
               runSpacing: 10,
-              children: _avatars.map((avatar) {
-                final selected = avatar == _selectedAvatar;
+              children: kFigmaAvatars.map((opt) {
+                final selected = opt.id == _selectedAvatar;
                 return InkWell(
-                  onTap: () => setState(() => _selectedAvatar = avatar),
-                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => setState(() => _selectedAvatar = opt.id),
+                  borderRadius: BorderRadius.circular(999),
                   child: Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
+                    padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
-                      color: selected
-                          ? AppColors.brandPrimarySoft
-                          : AppColors.parentSurfaceSubtle,
-                      borderRadius: BorderRadius.circular(14),
+                      shape: BoxShape.circle,
                       border: Border.all(
                         color: selected
                             ? AppColors.brandPrimary
                             : AppColors.parentBorder,
-                        width: selected ? 2 : 1,
+                        width: selected ? 2.5 : 1,
                       ),
                     ),
-                    child: Text(avatar, style: const TextStyle(fontSize: 24)),
+                    child: FigmaAvatar(
+                      avatar: opt.id,
+                      size: 46,
+                    ),
                   ),
                 );
               }).toList(),

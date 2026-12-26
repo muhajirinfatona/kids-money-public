@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../application/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/figma_avatar.dart';
 import 'sheets/add_child_sheet.dart';
 import 'tabs/parent_children_tab.dart';
 import 'tabs/parent_dashboard_tab.dart';
@@ -130,15 +131,9 @@ class _ParentTopHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.brandPrimarySoft,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Text('👩🏻', style: TextStyle(fontSize: 24)),
+              const FigmaAvatar(
+                avatar: 'bear',
+                size: 44,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -201,8 +196,13 @@ class _ParentTopHeader extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(child.avatar,
-                                style: const TextStyle(fontSize: 16)),
+                            FigmaAvatar(
+                              avatar: child.avatar,
+                              size: 24,
+                              backgroundColor: selected
+                                  ? Colors.white.withValues(alpha: 0.22)
+                                  : AppColors.brandPrimarySoft,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               child.name,

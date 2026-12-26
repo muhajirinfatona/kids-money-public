@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/figma_avatar.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/wallet_badge.dart';
 import '../../../domain/models/kids_money_models.dart';
@@ -68,18 +69,9 @@ class ParentChildrenTab extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.parentSurfaceSubtle,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            child.avatar,
-                            style: const TextStyle(fontSize: 26),
-                          ),
+                        FigmaAvatar(
+                          avatar: child.avatar,
+                          size: 48,
                         ),
                         const SizedBox(width: 12),
                         Expanded(

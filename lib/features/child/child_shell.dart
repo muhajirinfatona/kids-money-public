@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../application/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/figma_avatar.dart';
 import '../../core/widgets/pin_dialog.dart';
 import 'tabs/child_ai_helper_tab.dart';
 import 'tabs/child_goals_tab.dart';
@@ -123,23 +124,10 @@ class _ChildHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.22),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.45),
-                        width: 2,
-                      ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        child.avatar,
-                        style: const TextStyle(fontSize: 28),
-                      ),
-                    ),
+                  FigmaAvatar(
+                    avatar: child.avatar,
+                    size: 52,
+                    backgroundColor: Colors.white.withValues(alpha: 0.25),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

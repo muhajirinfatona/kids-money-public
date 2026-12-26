@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/app_theme.dart';
 
 class SplashPage extends StatefulWidget {
@@ -60,55 +61,63 @@ class _SplashPageState extends State<SplashPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Figma onboarding/02 hero container: #1073F5, radius 44, soft shadow + piggy_bank.svg
             Container(
-              width: 88,
-              height: 88,
+              width: 164,
+              height: 164,
+              padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(26),
-                boxShadow: [
+                color: AppColors.brandPrimary,
+                borderRadius: BorderRadius.circular(44),
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
+                    color: Color(0x4DB0B7B9),
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
-                child: Image.asset(
-                  'assets/branding/kids_money_logo.png',
-                  fit: BoxFit.cover,
+              child: SvgPicture.asset(
+                'assets/figma/piggy_bank.svg',
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(height: 28),
+            // Figma Moneyme pill badge: #D5E7FE bg, #1073F5 text
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              decoration: BoxDecoration(
+                color: AppColors.brandPrimarySoft,
+                borderRadius: BorderRadius.circular(42),
+              ),
+              child: const Text(
+                'Kids Money',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.brandPrimary,
                 ),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 14),
             const Text(
-              'Kids Money',
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Kelola Uang Keluarga Lebih Mudah & Seru',
+              'Kelola Uang Keluarga\nLebih Mudah & Seru',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.white.withValues(alpha: 0.9),
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                height: 1.25,
+                letterSpacing: -0.5,
+                color: AppColors.parentTextPrimary,
               ),
             ),
-            const SizedBox(height: 36),
-            SizedBox(
-              width: 28,
-              height: 28,
+            const SizedBox(height: 32),
+            const SizedBox(
+              width: 26,
+              height: 26,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.brandPrimary,
               ),
             ),
           ],
@@ -120,11 +129,11 @@ class _SplashPageState extends State<SplashPage>
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
-              AppColors.brandPrimary,
-              AppColors.childHeaderEnd,
+              AppColors.parentBg,
+              AppColors.parentBgGradientEnd,
             ],
           ),
         ),

@@ -114,7 +114,7 @@ void main() {
       await tester.pumpWidget(KidsMoneyApp(appState: state));
       expect(find.text('Kids Money'), findsOneWidget);
       expect(
-        find.text('Kelola Uang Keluarga Lebih Mudah & Seru'),
+        find.text('Kelola Uang Keluarga\nLebih Mudah & Seru'),
         findsOneWidget,
       );
 

@@ -84,9 +84,9 @@ class LocalKidsMoneyRepository implements KidsMoneyRepository {
     final now = DateTime.now();
 
     _children = [
-      const ChildProfile(id: 'c_001', name: 'Raka', age: '8-10', avatar: '🧑🏻'),
-      const ChildProfile(id: 'c_002', name: 'Alya', age: '5-7', avatar: '👧🏻'),
-      const ChildProfile(id: 'c_003', name: 'Dimas', age: '11-12', avatar: '👦🏻'),
+      const ChildProfile(id: 'c_001', name: 'Raka', age: '8-10', avatar: 'cat'),
+      const ChildProfile(id: 'c_002', name: 'Alya', age: '5-7', avatar: 'duck'),
+      const ChildProfile(id: 'c_003', name: 'Dimas', age: '11-12', avatar: 'fox'),
     ];
 
     _balances = {
