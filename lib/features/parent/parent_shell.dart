@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../application/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/figma_avatar.dart';
-import 'sheets/add_child_sheet.dart';
 import 'tabs/parent_children_tab.dart';
 import 'tabs/parent_dashboard_tab.dart';
 import 'tabs/parent_missions_tab.dart';
@@ -38,7 +37,6 @@ class ParentShell extends StatelessWidget {
           children: [
             _ParentTopHeader(
               onEnterChildMode: state.enterChildMode,
-              onAddChild: () => showAddChildSheet(context),
             ),
             Expanded(
               child: AnimatedSwitcher(
@@ -107,11 +105,9 @@ class ParentShell extends StatelessWidget {
 class _ParentTopHeader extends StatelessWidget {
   const _ParentTopHeader({
     required this.onEnterChildMode,
-    required this.onAddChild,
   });
 
   final VoidCallback onEnterChildMode;
-  final VoidCallback onAddChild;
 
   @override
   Widget build(BuildContext context) {
@@ -137,19 +133,10 @@ class _ParentTopHeader extends StatelessWidget {
                 size: 44,
               ),
               const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Keluarga Harmoni',
-                      style: AppTextStyles.title,
-                    ),
-                    const Text(
-                      'Akun Orang Tua',
-                      style: AppTextStyles.caption,
-                    ),
-                  ],
+              const Expanded(
+                child: Text(
+                  'Keluarga Harmoni',
+                  style: AppTextStyles.title,
                 ),
               ),
               FilledButton.tonalIcon(
@@ -223,40 +210,6 @@ class _ParentTopHeader extends StatelessWidget {
                     ),
                   );
                 }),
-                InkWell(
-                  onTap: onAddChild,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.parentSurface,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: AppColors.brandPrimary.withValues(alpha: 0.45),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.add_rounded,
-                          size: 16,
-                          color: AppColors.brandPrimary,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Tambah',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.brandPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
           ),

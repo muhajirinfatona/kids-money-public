@@ -30,13 +30,12 @@ class ParentChildrenTab extends StatelessWidget {
       children: [
         SectionHeader(
           title: 'Daftar Anak',
-          subtitle: '${children.length} profil aktif',
           trailing: FilledButton.icon(
             onPressed: () => showAddChildSheet(context),
             icon: const Icon(Icons.add_rounded, size: 18),
             label: const Text('Tambah Anak'),
             style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(48, 44),
               padding: const EdgeInsets.symmetric(horizontal: 14),
             ),
           ),
@@ -77,37 +76,9 @@ class ParentChildrenTab extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      child.name,
-                                      style: AppTextStyles.title,
-                                    ),
-                                  ),
-                                  if (isSelected) ...[
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.brandPrimary,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                      ),
-                                      child: const Text(
-                                        'Dipilih',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                              Text(
+                                child.name,
+                                style: AppTextStyles.title,
                               ),
                               const SizedBox(height: 2),
                               Text(
@@ -161,53 +132,16 @@ class ParentChildrenTab extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              state.selectChild(child.id);
-                              state.enterChildMode();
-                            },
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                              ),
-                            ),
-                            icon: const Icon(
-                              Icons.child_care_rounded,
-                              size: 18,
-                            ),
-                            label: const Text(
-                              'Mode Anak',
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: () {
-                              state.selectChild(child.id);
-                              showAddBalanceSheet(context);
-                            },
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                              ),
-                            ),
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text(
-                              'Tambah Saldo',
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      ],
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          state.selectChild(child.id);
+                          showAddBalanceSheet(context);
+                        },
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text('Tambah Saldo'),
+                      ),
                     ),
                   ],
                 ),
@@ -215,10 +149,9 @@ class ParentChildrenTab extends StatelessWidget {
             );
           }),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         const SectionHeader(
-          title: 'Pengaturan PIN & Keluarga',
-          subtitle: 'Keamanan dan aturan otomatis',
+          title: 'Pengaturan',
         ),
         const SizedBox(height: 10),
         AppCard(
@@ -240,20 +173,8 @@ class ParentChildrenTab extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('PIN Orang Tua Aktif', style: AppTextStyles.title),
-                        const SizedBox(height: 2),
-                        Text(
-                          state.isDemoMode
-                              ? 'PIN default demo: 1234'
-                              : 'Mengunci akses Mode Orang Tua',
-                          style: AppTextStyles.caption,
-                        ),
-                      ],
-                    ),
+                  const Expanded(
+                    child: Text('PIN Orang Tua Aktif', style: AppTextStyles.title),
                   ),
                 ],
               ),
@@ -274,9 +195,6 @@ class ParentChildrenTab extends StatelessWidget {
                 onChanged: (val) =>
                     state.updateSettings(requireApprovalForSpend: val),
                 title: const Text('Persetujuan Belanja Anak'),
-                subtitle: const Text(
-                  'Minta izin orang tua sebelum transaksi jajan',
-                ),
               ),
               const SizedBox(height: 8),
               SizedBox(
