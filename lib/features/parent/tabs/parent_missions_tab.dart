@@ -81,56 +81,62 @@ class _ParentMissionsTabState extends State<ParentMissionsTab> {
       children: [
         SectionHeader(
           title: 'Misi & Hadiah',
-          subtitle: 'Beri apresiasi atas kebiasaan baik anak',
           trailing: FilledButton.icon(
             onPressed: () => showCreateMissionSheet(context),
             icon: const Icon(Icons.add_rounded, size: 18),
             label: const Text('Buat Misi'),
             style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(48, 44),
               padding: const EdgeInsets.symmetric(horizontal: 14),
             ),
           ),
         ),
         const SizedBox(height: 14),
-        SegmentedButton<_MissionSegment>(
-          segments: [
-            ButtonSegment(
-              value: _MissionSegment.waiting,
-              label: Text('Menunggu (${waitingTasks.length})'),
-            ),
-            const ButtonSegment(
-              value: _MissionSegment.active,
-              label: Text('Berjalan'),
-            ),
-            const ButtonSegment(
-              value: _MissionSegment.completed,
-              label: Text('Selesai'),
-            ),
-          ],
-          selected: {_segment},
-          onSelectionChanged: (sel) => setState(() => _segment = sel.first),
-          showSelectedIcon: false,
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: AppColors.brandPrimarySoft,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              _SegmentPill(
+                label: waitingTasks.isEmpty
+                    ? 'Menunggu'
+                    : 'Menunggu (${waitingTasks.length})',
+                selected: _segment == _MissionSegment.waiting,
+                onTap: () => setState(() => _segment = _MissionSegment.waiting),
+              ),
+              _SegmentPill(
+                label: 'Berjalan',
+                selected: _segment == _MissionSegment.active,
+                onTap: () => setState(() => _segment = _MissionSegment.active),
+              ),
+              _SegmentPill(
+                label: 'Selesai',
+                selected: _segment == _MissionSegment.completed,
+                onTap: () => setState(() => _segment = _MissionSegment.completed),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         if (displayed.isEmpty)
           EmptyState(
             icon: Icons.flag_rounded,
             title: switch (_segment) {
-              _MissionSegment.waiting => 'Belum ada misi menunggu persetujuan',
+              _MissionSegment.waiting => 'Belum ada misi menunggu',
               _MissionSegment.active => 'Belum ada misi berjalan',
               _MissionSegment.completed => 'Belum ada misi selesai',
             },
             subtitle: switch (_segment) {
               _MissionSegment.waiting =>
-                'Jika anak menandai misi selesai, laporannya akan muncul di sini.',
+                'Laporan misi dari anak akan muncul di sini.',
               _MissionSegment.active =>
-                'Buat misi baru agar anak semangat menabung dan membantu di rumah.',
+                'Buat misi untuk melatih tanggung jawab anak.',
               _MissionSegment.completed =>
-                'Misi yang sudah disetujui atau ditolak akan tercatat di sini.',
+                'Misi yang sudah diproses tercatat di sini.',
             },
-            actionLabel: '+ Buat Misi',
-            onAction: () => showCreateMissionSheet(context),
           )
         else
           ...displayed.map((task) {
@@ -286,6 +292,48 @@ class _MissionCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _SegmentPill extends StatelessWidget {
+  const _SegmentPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.brandPrimary : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected ? Colors.white : AppColors.brandPrimary,
+            ),
+          ),
+        ),
       ),
     );
   }
