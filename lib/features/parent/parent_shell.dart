@@ -36,9 +36,10 @@ class ParentShell extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            _ParentTopHeader(
-              onEnterChildMode: state.enterChildMode,
-            ),
+            if (currentTab != 4)
+              _ParentTopHeader(
+                onEnterChildMode: state.enterChildMode,
+              ),
             Expanded(
               child: AnimatedSwitcher(
                 duration: disableAnimations
