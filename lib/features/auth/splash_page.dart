@@ -54,85 +54,59 @@ class _SplashPageState extends State<SplashPage>
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        children: [
-          const Spacer(flex: 3),
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.parentBorder),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.brandPrimary.withValues(alpha: 0.12),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
+    final content = SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          children: [
+            const Spacer(flex: 4),
+            Image.asset(
+              'assets/branding/kids_money_logo.png',
+              width: 96,
+              height: 96,
+              fit: BoxFit.contain,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(23),
-              child: Image.asset(
-                'assets/branding/kids_money_logo.png',
-                fit: BoxFit.cover,
+            const SizedBox(height: 20),
+            Text(
+              'Kids Money',
+              style: AppTextStyles.screenTitle.copyWith(
+                fontSize: 22,
+                letterSpacing: -0.4,
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Kids Money',
-            style: AppTextStyles.displayHero,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Kelola Uang Keluarga\nLebih Mudah & Seru',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(
-              color: AppColors.parentTextSecondary,
-            ),
-          ),
-          const Spacer(flex: 3),
-          SizedBox(
-            width: 120,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: const LinearProgressIndicator(
-                minHeight: 3,
-                backgroundColor: AppColors.brandPrimarySoft,
-                color: AppColors.brandPrimary,
+            const SizedBox(height: 6),
+            Text(
+              'Kelola Uang Keluarga\nLebih Mudah & Seru',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.body.copyWith(
+                fontSize: 13,
+                color: AppColors.parentTextSecondary,
               ),
             ),
-          ),
-          const SizedBox(height: 28),
-        ],
+            const Spacer(flex: 5),
+            Text(
+              'Edukasi Finansial Keluarga',
+              style: AppTextStyles.labelPill.copyWith(
+                color: AppColors.parentTextMuted,
+                letterSpacing: 0.2,
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
 
     return Scaffold(
-      backgroundColor: AppColors.parentSurface,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.parentSurface,
-              AppColors.parentBg,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: reduceMotion
-              ? content
-              : FadeTransition(
-                  opacity: _fade,
-                  child: ScaleTransition(scale: _scale, child: content),
-                ),
-        ),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: reduceMotion
+            ? content
+            : FadeTransition(
+                opacity: _fade,
+                child: ScaleTransition(scale: _scale, child: content),
+              ),
       ),
     );
   }
