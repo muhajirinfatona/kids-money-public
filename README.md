@@ -52,4 +52,22 @@ flutter build apk --release \
 
 Project Supabase baru berisi tabel `children`, `wallets`, `transactions`, `savings_goals`, `tasks`, dan `earning_projects` dengan Row Level Security aktif. Repository data berada di `lib/data/repositories/`.
 
-Sebelum dipakai publik, aktifkan Auth email/password atau magic link di Supabase dan buat policy RLS sesuai kebutuhan. Jangan menggunakan policy `using (true)` untuk data saldo/transaksi.
+Project Supabase Kids Money sudah terhubung dan memiliki migration core schema serta RLS aktif. Migration tambahan untuk transaksi atomik ada di `supabase/20261005_atomic_transaction.sql` dan sudah diterapkan ke project production. Aktifkan Auth email/password pada Authentication > Providers. Aplikasi memiliki mode demo lokal jika `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` belum diberikan; pada mode terkonfigurasi, login/register orang tua memuat data dari Supabase.
+
+Fitur yang tersedia:
+
+- Login dan register orang tua dengan Supabase Auth.
+- Profil anak: tambah, pilih, dan muat ulang dari Supabase.
+- Saldo tiga wallet (`spend`, `save`, `share`) dan transaksi income/expense.
+- CRUD awal misi serta target tabungan.
+- Mode anak untuk melihat saldo dan misi tanpa akses pengelolaan orang tua.
+
+## Perbaikan schema dan deployment backend
+
+Kontrak data Flutter menggunakan `wallet_type` pada tabel `wallets` dan `transactions`, serta `reward_amount` pada tabel `tasks`. Untuk instalasi baru, gunakan `supabase/schema.sql`. Untuk project Supabase yang sudah pernah dibuat, jalankan migration berikut terlebih dahulu melalui Supabase SQL Editor atau sistem migration resmi:
+
+```text
+supabase/20261218_schema_alignment.sql
+```
+
+Migration tersebut memindahkan data dari kolom legacy `wallet` dan `reward` bila kolom tersebut masih ada, lalu membuat fungsi `record_transaction` yang memperbarui transaksi dan saldo secara atomik. Setelah migration berhasil, uji register, tambah anak, income, expense, misi, target, logout, dan login ulang sebelum membuat release production.
