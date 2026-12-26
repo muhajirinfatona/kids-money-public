@@ -119,9 +119,8 @@ class _GoalCard extends StatelessWidget {
                       ),
                       child: Text(
                         milestone.label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                        style: AppTextStyles.labelPill.copyWith(
+                          fontWeight: FontWeight.w600,
                           color: milestone.fg,
                         ),
                       ),
@@ -194,17 +193,15 @@ class _GoalCard extends StatelessWidget {
                 color: AppColors.successBg,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.celebration_rounded,
+                  const Icon(Icons.celebration_rounded,
                       color: AppColors.success, size: 18),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     'Selamat! Impianmu sudah tercapai!',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                    style: AppTextStyles.amountSmall.copyWith(
                       color: AppColors.success,
                     ),
                   ),

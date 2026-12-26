@@ -203,9 +203,7 @@ class _ChildExpenseSheetState extends State<_ChildExpenseSheet> {
                                       const SizedBox(width: 6),
                                       Text(
                                         wallet.label,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
+                                        style: AppTextStyles.amountSmall.copyWith(
                                           color: WalletBadge.fgColor(wallet),
                                         ),
                                       ),

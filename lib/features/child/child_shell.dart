@@ -140,19 +140,14 @@ class _ChildHeader extends StatelessWidget {
                           child.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
+                          style: AppTextStyles.screenTitle.copyWith(
                             color: Colors.white,
-                            letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Mode anak',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                          style: AppTextStyles.caption.copyWith(
                             color: Colors.white.withValues(alpha: 0.9),
                           ),
                         ),
@@ -184,20 +179,19 @@ class _ChildHeader extends StatelessWidget {
                               color: Colors.white.withValues(alpha: 0.35),
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.lock_outline_rounded,
                                 size: 18,
                                 color: Colors.white,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
                                 'Orang Tua',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                                style: AppTextStyles.caption.copyWith(
+                                  fontWeight: FontWeight.w600,
                                   color: Colors.white,
                                 ),
                               ),
@@ -271,20 +265,18 @@ class _ChildHeader extends StatelessWidget {
                               width: 1.5,
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.psychology_alt_rounded,
                                 size: 18,
                                 color: AppColors.brandAccent,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
                                 'Boleh Beli?',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                style: AppTextStyles.amountSmall.copyWith(
                                   color: AppColors.warning,
                                 ),
                               ),
@@ -362,10 +354,9 @@ class _ChildBottomNav extends StatelessWidget {
                           item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: AppTextStyles.caption.copyWith(
                             fontWeight:
-                                isActive ? FontWeight.w700 : FontWeight.w500,
+                                isActive ? FontWeight.w600 : FontWeight.w500,
                             color: isActive
                                 ? AppColors.brandPrimary
                                 : AppColors.parentTextMuted,

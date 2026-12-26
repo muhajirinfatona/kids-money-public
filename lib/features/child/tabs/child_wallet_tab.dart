@@ -424,12 +424,10 @@ class _PrimaryGoalCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'TARGET IMPIAN UTAMA',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
+                    Text(
+                      'Target Impian Utama',
+                      style: AppTextStyles.labelPill.copyWith(
+                        fontWeight: FontWeight.w600,
                         color: AppColors.brandAccent,
                       ),
                     ),
@@ -487,7 +485,7 @@ class _PrimaryGoalCard extends StatelessWidget {
             encouragingText,
             style: AppTextStyles.caption.copyWith(
               color: AppColors.warning,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           if (!goal.isCompleted) ...[

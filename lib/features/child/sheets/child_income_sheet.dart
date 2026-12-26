@@ -287,9 +287,8 @@ class _ChildIncomeSheetState extends State<_ChildIncomeSheet> {
                                     const SizedBox(height: 4),
                                     Text(
                                       wallet.label,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
+                                      style: AppTextStyles.caption.copyWith(
+                                        fontWeight: FontWeight.w600,
                                         color: isSelected
                                             ? WalletBadge.fgColor(wallet)
                                             : AppColors.parentTextSecondary,

@@ -221,9 +221,8 @@ class _StatusPill extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+            style: AppTextStyles.body.copyWith(
+              fontWeight: FontWeight.w600,
               color: fg,
             ),
           ),
