@@ -70,64 +70,100 @@ class WalletBreakdownCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          ...wallets.map((w) {
-            final amount = balance.amountFor(w);
-            final pct = total <= 0 ? 0 : ((amount / total) * 100).round();
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: WalletBadge.barColor(w),
-                      shape: BoxShape.circle,
-                    ),
+          Row(
+            children: [
+              for (var i = 0; i < wallets.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: _WalletMatrixCell(
+                    wallet: wallets[i],
+                    amount: balance.amountFor(wallets[i]),
+                    pct: total <= 0
+                        ? 0
+                        : ((balance.amountFor(wallets[i]) / total) * 100)
+                            .round(),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      w.label,
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.parentTextPrimary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: WalletBadge.bgColor(w),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '$pct%',
-                      style: AppTextStyles.caption.copyWith(
-                        color: WalletBadge.fgColor(w),
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: AppTextStyles.tabularFigures,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 104,
-                    child: Text(
-                      AppFormat.rupiah(amount),
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.amountSmall.copyWith(
-                        color: AppColors.parentTextPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WalletMatrixCell extends StatelessWidget {
+  const _WalletMatrixCell({
+    required this.wallet,
+    required this.amount,
+    required this.pct,
+  });
+
+  final WalletType wallet;
+  final int amount;
+  final int pct;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = WalletBadge.bgColor(wallet);
+    final fg = WalletBadge.fgColor(wallet);
+    final bar = WalletBadge.barColor(wallet);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: bg.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: WalletBadge.borderColor(wallet)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: bar,
+                  shape: BoxShape.circle,
+                ),
               ),
-            );
-          }),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  wallet.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            AppFormat.compactRupiah(amount),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.amountSmall.copyWith(
+              color: AppColors.parentTextPrimary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '$pct%',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: fg,
+              fontFeatures: AppTextStyles.tabularFigures,
+            ),
+          ),
         ],
       ),
     );

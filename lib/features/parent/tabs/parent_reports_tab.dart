@@ -49,20 +49,26 @@ class _ParentReportsTabState extends State<ParentReportsTab> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
-        SegmentedButton<_ReportPeriod>(
-          segments: const [
-            ButtonSegment(
-              value: _ReportPeriod.week,
-              label: Text('Minggu Ini'),
-            ),
-            ButtonSegment(
-              value: _ReportPeriod.month,
-              label: Text('Bulan Ini'),
-            ),
-          ],
-          selected: {_period},
-          onSelectionChanged: (sel) => setState(() => _period = sel.first),
-          showSelectedIcon: false,
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: AppColors.brandPrimarySoft,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              _PeriodPill(
+                label: 'Minggu Ini',
+                selected: _period == _ReportPeriod.week,
+                onTap: () => setState(() => _period = _ReportPeriod.week),
+              ),
+              _PeriodPill(
+                label: 'Bulan Ini',
+                selected: _period == _ReportPeriod.month,
+                onTap: () => setState(() => _period = _ReportPeriod.month),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
 
@@ -102,21 +108,20 @@ class _ParentReportsTabState extends State<ParentReportsTab> {
 
         // Plain-Indonesian Financial Insight Card
         AppCard(
-          color: AppColors.brandPrimarySoft.withValues(alpha: 0.35),
-          borderColor: AppColors.brandPrimary.withValues(alpha: 0.25),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.brandPrimary.withValues(alpha: 0.14),
-                  shape: BoxShape.circle,
+                  color: AppColors.spendBg,
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.lightbulb_outline_rounded,
-                  color: AppColors.brandPrimary,
+                  color: AppColors.spendFg,
+                  size: 20,
                 ),
               ),
               const SizedBox(width: 12),
@@ -217,6 +222,44 @@ class _SummaryMetricCard extends StatelessWidget {
             style: AppTextStyles.amountLarge.copyWith(color: color),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PeriodPill extends StatelessWidget {
+  const _PeriodPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.brandPrimary : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected ? Colors.white : AppColors.brandPrimary,
+            ),
+          ),
+        ),
       ),
     );
   }
