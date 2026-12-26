@@ -16,6 +16,8 @@ class AppState extends ChangeNotifier {
 
   bool isLoading = false;
   bool isInitialized = false;
+  bool isAuthenticated = false;
+  bool isDemoMode = false;
   String? errorMessage;
 
   List<ChildProfile> children = [];
@@ -511,6 +513,24 @@ class AppState extends ChangeNotifier {
       isBigPurchase: isBigPurchase,
       needsThinking: needsThinking,
     );
+  }
+
+  void enterAuthenticatedSession({bool demoMode = false}) {
+    isAuthenticated = true;
+    isDemoMode = demoMode;
+    notifyListeners();
+  }
+
+  Future<void> signOut({Future<void> Function()? onRemoteSignOut}) async {
+    if (onRemoteSignOut != null) {
+      await onRemoteSignOut();
+    }
+    isAuthenticated = false;
+    isDemoMode = false;
+    mode = UserMode.parent;
+    parentTab = 0;
+    childTab = 0;
+    notifyListeners();
   }
 
   String _nextId(String prefix) =>

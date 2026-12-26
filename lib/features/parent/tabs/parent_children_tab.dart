@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../application/app_state.dart';
+import '../../../core/config/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
@@ -261,6 +263,31 @@ class ParentChildrenTab extends StatelessWidget {
                   onPressed: () => showParentSettingsSheet(context),
                   icon: const Icon(Icons.tune_rounded, size: 18),
                   label: const Text('Ubah PIN & Pengaturan Keluarga'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    await state.signOut(
+                      onRemoteSignOut: SupabaseConfig.isConfigured
+                          ? () => Supabase.instance.client.auth.signOut()
+                          : null,
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.logout_rounded,
+                    size: 18,
+                    color: AppColors.danger,
+                  ),
+                  label: Text(
+                    state.isDemoMode ? 'Keluar Mode Demo' : 'Keluar Akun',
+                    style: const TextStyle(color: AppColors.danger),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.dangerBg),
+                  ),
                 ),
               ),
             ],

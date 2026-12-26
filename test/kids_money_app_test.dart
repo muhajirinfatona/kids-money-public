@@ -81,12 +81,28 @@ void main() {
   });
 
   group('KidsMoneyApp widget flow', () {
-    testWidgets('renders Parent Mode and switches to Child Mode',
+    testWidgets('shows SplashPage then AuthPage and enters Demo Mode',
         (tester) async {
       final state = AppState();
       await state.initialize();
 
       await tester.pumpWidget(KidsMoneyApp(appState: state));
+      expect(find.text('Kids Money'), findsOneWidget);
+      expect(
+        find.text('Kelola Uang Keluarga Lebih Mudah & Seru'),
+        findsOneWidget,
+      );
+
+      // Wait for SplashPage timer (1400ms) + transition
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pumpAndSettle();
+
+      // AuthPage is shown with Masuk / Daftar & Demo Mode
+      expect(find.text('Masuk'), findsWidgets);
+      expect(find.text('Daftar'), findsOneWidget);
+      expect(find.text('Masuk Mode Demo (Tanpa Akun)'), findsOneWidget);
+
+      await tester.tap(find.text('Masuk Mode Demo (Tanpa Akun)'));
       await tester.pumpAndSettle();
 
       // Parent Mode bottom navigation tabs

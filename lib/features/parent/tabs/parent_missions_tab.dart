@@ -85,7 +85,7 @@ class _ParentMissionsTabState extends State<ParentMissionsTab> {
           trailing: FilledButton.icon(
             onPressed: () => showCreateMissionSheet(context),
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('+ Buat Misi'),
+            label: const Text('Buat Misi'),
             style: FilledButton.styleFrom(
               minimumSize: const Size(48, 48),
               padding: const EdgeInsets.symmetric(horizontal: 14),
