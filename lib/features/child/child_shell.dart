@@ -140,7 +140,7 @@ class _ChildHeader extends StatelessWidget {
                           child.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.screenTitle.copyWith(
+                          style: AppTextStyles.sectionTitle.copyWith(
                             color: Colors.white,
                           ),
                         ),
@@ -236,7 +236,7 @@ class _ChildHeader extends StatelessWidget {
                             AppFormat.rupiah(balance.total),
                             style: AppTextStyles.amountHero.copyWith(
                               color: AppColors.childTextPrimary,
-                              fontSize: 26,
+                              fontSize: 22,
                             ),
                           ),
                         ],

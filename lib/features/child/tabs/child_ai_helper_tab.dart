@@ -143,7 +143,7 @@ class _ChildAiHelperTabState extends State<ChildAiHelperTab> {
           onEvaluate: _runCalculator,
         ),
         const SizedBox(height: 20),
-        const Text('Tanya Teman AI', style: AppTextStyles.headingMedium),
+        const Text('Tanya Teman AI', style: AppTextStyles.sectionTitle),
         const SizedBox(height: 4),
         const Text(
           'Belajar mengatur uang dengan cara yang seru',
@@ -250,7 +250,7 @@ class _CalculatorCard extends StatelessWidget {
                   children: [
                     Text(
                       'Kalkulator "Boleh Beli?"',
-                      style: AppTextStyles.headingMedium,
+                      style: AppTextStyles.sectionTitle,
                     ),
                     Text(
                       'Cek dulu sebelum jajan!',

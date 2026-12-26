@@ -149,7 +149,7 @@ class _ChildExpenseSheetState extends State<_ChildExpenseSheet> {
                           children: [
                             Text(
                               'Aku Beli Sesuatu',
-                              style: AppTextStyles.headingMedium,
+                              style: AppTextStyles.sectionTitle,
                             ),
                             Text(
                               'Pakai dari dompet Jajan atau Berbagi',

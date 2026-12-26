@@ -108,7 +108,7 @@ class _CanIBuySheetState extends State<_CanIBuySheet> {
                         children: [
                           Text(
                             'Boleh Beli?',
-                            style: AppTextStyles.headingMedium,
+                            style: AppTextStyles.sectionTitle,
                           ),
                           Text(
                             'Yuk cek dulu apakah uangmu cukup & bijak dibeli',

@@ -27,6 +27,7 @@ class ChildWalletTab extends StatelessWidget {
       children: [
         const SectionHeader(
           title: 'Dompetku',
+          titleStyle: AppTextStyles.sectionTitle,
         ),
         const SizedBox(height: 12),
         Column(
@@ -59,6 +60,7 @@ class ChildWalletTab extends StatelessWidget {
         ],
         const SectionHeader(
           title: 'Aksi cepat',
+          titleStyle: AppTextStyles.sectionTitle,
         ),
         const SizedBox(height: 12),
         _QuickActionsGrid(state: state),
@@ -66,6 +68,7 @@ class ChildWalletTab extends StatelessWidget {
         const SectionHeader(
           title: 'Prestasi & Lencana',
           subtitle: 'Kumpulkan semua lencana hebat!',
+          titleStyle: AppTextStyles.sectionTitle,
         ),
         const SizedBox(height: 12),
         if (badges.isEmpty)
@@ -164,7 +167,7 @@ class ChildWalletTab extends StatelessWidget {
                               children: [
                                 Text(
                                   'Dompet ${wallet.label}',
-                                  style: AppTextStyles.headingMedium.copyWith(
+                                  style: AppTextStyles.sectionTitle.copyWith(
                                     color: WalletBadge.fgColor(wallet),
                                   ),
                                 ),
@@ -172,6 +175,7 @@ class ChildWalletTab extends StatelessWidget {
                                 Text(
                                   AppFormat.rupiah(amount),
                                   style: AppTextStyles.amountLarge.copyWith(
+                                    fontSize: 20,
                                     color: AppColors.childTextPrimary,
                                   ),
                                 ),
@@ -433,7 +437,7 @@ class _PrimaryGoalCard extends StatelessWidget {
                     ),
                     Text(
                       goal.title,
-                      style: AppTextStyles.headingMedium.copyWith(
+                      style: AppTextStyles.sectionTitle.copyWith(
                         color: AppColors.childTextPrimary,
                       ),
                     ),

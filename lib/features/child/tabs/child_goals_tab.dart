@@ -24,6 +24,7 @@ class ChildGoalsTab extends StatelessWidget {
         SectionHeader(
           title: 'Impianku',
           subtitle: 'Tabungan tersedia: ${AppFormat.rupiah(saveBalance)}',
+          titleStyle: AppTextStyles.sectionTitle,
         ),
         const SizedBox(height: 14),
         if (goals.isEmpty)
@@ -103,7 +104,7 @@ class _GoalCard extends StatelessWidget {
                   children: [
                     Text(
                       goal.title,
-                      style: AppTextStyles.headingMedium.copyWith(
+                      style: AppTextStyles.sectionTitle.copyWith(
                         color: AppColors.childTextPrimary,
                       ),
                     ),
@@ -131,6 +132,7 @@ class _GoalCard extends StatelessWidget {
               Text(
                 '$pct%',
                 style: AppTextStyles.amountLarge.copyWith(
+                  fontSize: 18,
                   color: goal.isCompleted
                       ? AppColors.success
                       : AppColors.brandAccent,

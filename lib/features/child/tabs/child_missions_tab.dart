@@ -23,6 +23,7 @@ class ChildMissionsTab extends StatelessWidget {
         const SectionHeader(
           title: 'Misiku',
           subtitle: 'Selesaikan misi untuk mendapatkan hadiah uang!',
+          titleStyle: AppTextStyles.sectionTitle,
         ),
         const SizedBox(height: 14),
         if (tasks.isEmpty)

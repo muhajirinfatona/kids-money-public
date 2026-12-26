@@ -128,7 +128,7 @@ class _ChildIncomeSheetState extends State<_ChildIncomeSheet> {
                           children: [
                             Text(
                               'Aku Dapat Uang!',
-                              style: AppTextStyles.headingMedium,
+                              style: AppTextStyles.sectionTitle,
                             ),
                             Text(
                               'Catat uang yang baru kamu terima',

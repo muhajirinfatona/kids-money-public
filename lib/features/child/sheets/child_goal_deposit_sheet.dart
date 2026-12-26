@@ -171,7 +171,7 @@ class _ChildGoalDepositSheetState extends State<_ChildGoalDepositSheet> {
                           children: [
                             const Text(
                               'Isi Tabungan Impian',
-                              style: AppTextStyles.headingMedium,
+                              style: AppTextStyles.sectionTitle,
                             ),
                             Text(
                               'Saldo Tabungan tersedia: ${AppFormat.rupiah(saveBalance)}',
