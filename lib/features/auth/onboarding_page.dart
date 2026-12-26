@@ -19,16 +19,22 @@ class _OnboardingPageState extends State<OnboardingPage> {
       title: 'Tiga dompet uang saku',
       body: 'Bagi uang anak ke dompet Jajan, Tabungan, dan Berbagi.',
       icon: Icons.account_balance_wallet_rounded,
+      bg: AppColors.saveBg,
+      fg: AppColors.saveFg,
     ),
     (
       title: 'Target tabungan jelas',
       body: 'Pantau progres tabungan anak menuju impiannya.',
       icon: Icons.savings_rounded,
+      bg: AppColors.spendBg,
+      fg: AppColors.spendFg,
     ),
     (
       title: 'Misi dengan izin orang tua',
       body: 'Imbalan misi baru masuk setelah Anda menyetujuinya.',
       icon: Icons.task_alt_rounded,
+      bg: AppColors.shareBg,
+      fg: AppColors.shareFg,
     ),
   ];
 
@@ -101,13 +107,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           width: 112,
                           height: 112,
                           decoration: BoxDecoration(
-                            color: AppColors.brandPrimarySoft,
-                            borderRadius: BorderRadius.circular(32),
+                            color: slide.bg,
+                            borderRadius: BorderRadius.circular(28),
                           ),
                           child: Icon(
                             slide.icon,
                             size: 52,
-                            color: AppColors.brandPrimary,
+                            color: slide.fg,
                           ),
                         ),
                         const SizedBox(height: 28),

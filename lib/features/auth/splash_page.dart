@@ -54,87 +54,74 @@ class _SplashPageState extends State<SplashPage>
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-    final content = Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Figma onboarding/02 hero container with original Kids Money logo
-            Container(
-              width: 164,
-              height: 164,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(44),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x4DB0B7B9),
-                    blurRadius: 16,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(44),
-                child: Image.asset(
-                  'assets/branding/kids_money_logo.png',
-                  fit: BoxFit.cover,
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Column(
+        children: [
+          const Spacer(flex: 3),
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.parentBorder),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.brandPrimary.withValues(alpha: 0.12),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
                 ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(23),
+              child: Image.asset(
+                'assets/branding/kids_money_logo.png',
+                fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 28),
-            // Figma Moneyme pill badge: #D5E7FE bg, #1073F5 text
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              decoration: BoxDecoration(
-                color: AppColors.brandPrimarySoft,
-                borderRadius: BorderRadius.circular(42),
-              ),
-              child: const Text(
-                'Kids Money',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.brandPrimary,
-                ),
-              ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Kids Money',
+            style: AppTextStyles.displayHero,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Kelola Uang Keluarga\nLebih Mudah & Seru',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.parentTextSecondary,
             ),
-            const SizedBox(height: 14),
-            const Text(
-              'Kelola Uang Keluarga\nLebih Mudah & Seru',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-                letterSpacing: -0.5,
-                color: AppColors.parentTextPrimary,
-              ),
-            ),
-            const SizedBox(height: 32),
-            const SizedBox(
-              width: 26,
-              height: 26,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
+          ),
+          const Spacer(flex: 3),
+          SizedBox(
+            width: 120,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: const LinearProgressIndicator(
+                minHeight: 3,
+                backgroundColor: AppColors.brandPrimarySoft,
                 color: AppColors.brandPrimary,
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 28),
+        ],
       ),
     );
 
     return Scaffold(
+      backgroundColor: AppColors.parentSurface,
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
+              AppColors.parentSurface,
               AppColors.parentBg,
-              AppColors.parentBgGradientEnd,
             ],
           ),
         ),

@@ -13,7 +13,7 @@ class AuthPage extends StatefulWidget {
     super.key,
   });
 
-  final Future<void> Function() onAuthenticated;
+  final Future<void> Function({bool isNewUser}) onAuthenticated;
   final Future<void> Function() onDemoLogin;
 
   @override
@@ -84,6 +84,7 @@ class _AuthPageState extends State<AuthPage> {
       final email = _emailController.text.trim();
       final password = _passwordController.text;
 
+      final wasRegister = _isRegister;
       if (_isRegister) {
         final response = await auth.signUp(
           email: email,
@@ -105,7 +106,7 @@ class _AuthPageState extends State<AuthPage> {
         await auth.signInWithPassword(email: email, password: password);
       }
 
-      await widget.onAuthenticated();
+      await widget.onAuthenticated(isNewUser: wasRegister);
     } on AuthException catch (e) {
       if (mounted) {
         setState(() => _errorText = AppErrorFormatter.translate(e));

@@ -12,7 +12,7 @@ import 'features/auth/splash_page.dart';
 import 'features/child/child_shell.dart';
 import 'features/parent/parent_shell.dart';
 
-const _kOnboardingSeenKey = 'kids_money_onboarding_seen_v1';
+const _kOnboardingSeenKey = 'kids_money_onboarding_seen_v2';
 
 String _resolveParentName(User? user) {
   final fullName = user?.userMetadata?['full_name']?.toString().trim() ?? '';
@@ -92,6 +92,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
   late final bool _ownsState;
   late bool _showSplash;
   late bool _showOnboarding;
+  bool _sawOnboardingThisSession = false;
 
   @override
   void initState() {
@@ -114,6 +115,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
   }
 
   Future<void> _completeOnboarding() async {
+    _sawOnboardingThisSession = true;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_kOnboardingSeenKey, true);
@@ -125,7 +127,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
     }
   }
 
-  Future<void> _onAuthenticated() async {
+  Future<void> _onAuthenticated({bool isNewUser = false}) async {
     String? resolvedName;
     String? resolvedAvatar;
     if (SupabaseConfig.isConfigured) {
@@ -156,6 +158,9 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
       parentName: resolvedName,
       parentAvatar: resolvedAvatar,
     );
+    if (isNewUser && !_sawOnboardingThisSession && mounted) {
+      setState(() => _showOnboarding = true);
+    }
   }
 
   Future<void> _onDemoLogin() async {
@@ -192,7 +197,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
               message: _state.errorMessage!,
               onRetry: () => _state.initialize(),
             );
-          } else if (_showOnboarding && !_state.isAuthenticated) {
+          } else if (_showOnboarding) {
             home = OnboardingPage(
               key: const ValueKey('onboarding-page'),
               onFinished: _completeOnboarding,
