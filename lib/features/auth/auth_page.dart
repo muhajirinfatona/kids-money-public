@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/supabase_config.dart';
 import '../../core/theme/app_theme.dart';
@@ -137,14 +136,16 @@ class _AuthPageState extends State<AuthPage> {
                       Container(
                         width: 52,
                         height: 52,
-                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: AppColors.brandPrimary,
+                          color: AppColors.brandPrimarySoft,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: SvgPicture.asset(
-                          'assets/figma/piggy_bank.svg',
-                          fit: BoxFit.contain,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/branding/kids_money_logo.png',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),

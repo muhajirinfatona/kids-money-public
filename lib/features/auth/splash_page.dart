@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/app_theme.dart';
 
 class SplashPage extends StatefulWidget {
@@ -61,13 +60,12 @@ class _SplashPageState extends State<SplashPage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Figma onboarding/02 hero container: #1073F5, radius 44, soft shadow + piggy_bank.svg
+            // Figma onboarding/02 hero container with original Kids Money logo
             Container(
               width: 164,
               height: 164,
-              padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: AppColors.brandPrimary,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(44),
                 boxShadow: const [
                   BoxShadow(
@@ -77,9 +75,12 @@ class _SplashPageState extends State<SplashPage>
                   ),
                 ],
               ),
-              child: SvgPicture.asset(
-                'assets/figma/piggy_bank.svg',
-                fit: BoxFit.contain,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(44),
+                child: Image.asset(
+                  'assets/branding/kids_money_logo.png',
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(height: 28),
