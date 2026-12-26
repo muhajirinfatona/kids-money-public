@@ -8,7 +8,6 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/figma_avatar.dart';
 import '../../../core/widgets/section_header.dart';
-import '../../../core/widgets/wallet_badge.dart';
 import '../../../domain/models/kids_money_models.dart';
 import '../sheets/add_balance_sheet.dart';
 import '../sheets/add_child_sheet.dart';
@@ -34,8 +33,8 @@ class ParentChildrenTab extends StatelessWidget {
           subtitle: '${children.length} profil aktif',
           trailing: FilledButton.icon(
             onPressed: () => showAddChildSheet(context),
-            icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-            label: const Text('+ Tambah Anak'),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Tambah Anak'),
             style: FilledButton.styleFrom(
               minimumSize: const Size(48, 48),
               padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -62,9 +61,7 @@ class ParentChildrenTab extends StatelessWidget {
                 borderColor: isSelected
                     ? AppColors.brandPrimary
                     : AppColors.parentBorder,
-                color: isSelected
-                    ? AppColors.brandPrimarySoft.withValues(alpha: 0.22)
-                    : AppColors.parentSurface,
+                color: AppColors.parentSurface,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -114,7 +111,7 @@ class ParentChildrenTab extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Usia ${child.age} tahun',
+                                'Usia ${child.age.replaceAll('_', '–')} tahun',
                                 style: AppTextStyles.caption,
                               ),
                             ],
@@ -129,33 +126,39 @@ class ParentChildrenTab extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: WalletType.values.map((wallet) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: WalletBadge.bgColor(wallet),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: WalletBadge.borderColor(wallet),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.parentBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: WalletType.values.map((wallet) {
+                          return Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  wallet.label,
+                                  style: AppTextStyles.caption,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  AppFormat.compactRupiah(
+                                    balance.amountFor(wallet),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.amountSmall,
+                                ),
+                              ],
                             ),
-                          ),
-                          child: Text(
-                            '${wallet.label}: ${AppFormat.compactRupiah(balance.amountFor(wallet))}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: WalletBadge.fgColor(wallet),
-                              fontFeatures: AppTextStyles.tabularFigures,
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                          );
+                        }).toList(),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -166,8 +169,21 @@ class ParentChildrenTab extends StatelessWidget {
                               state.selectChild(child.id);
                               state.enterChildMode();
                             },
-                            icon: const Icon(Icons.child_care_rounded, size: 18),
-                            label: const Text('Buka Mode Anak'),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.child_care_rounded,
+                              size: 18,
+                            ),
+                            label: const Text(
+                              'Mode Anak',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -177,8 +193,18 @@ class ParentChildrenTab extends StatelessWidget {
                               state.selectChild(child.id);
                               showAddBalanceSheet(context);
                             },
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                            ),
                             icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text('Tambah Saldo'),
+                            label: const Text(
+                              'Tambah Saldo',
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ],
@@ -221,7 +247,9 @@ class ParentChildrenTab extends StatelessWidget {
                         Text('PIN Orang Tua Aktif', style: AppTextStyles.title),
                         const SizedBox(height: 2),
                         Text(
-                          'PIN default demo: 1234',
+                          state.isDemoMode
+                              ? 'PIN default demo: 1234'
+                              : 'Mengunci akses Mode Orang Tua',
                           style: AppTextStyles.caption,
                         ),
                       ],
