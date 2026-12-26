@@ -5,7 +5,7 @@ import '../../core/theme/app_theme.dart';
 class SplashPage extends StatefulWidget {
   const SplashPage({
     required this.onFinished,
-    this.duration = const Duration(milliseconds: 1400),
+    this.duration = const Duration(milliseconds: 700),
     super.key,
   });
 
@@ -28,7 +28,7 @@ class _SplashPageState extends State<SplashPage>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 350),
     );
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
     _scale = Tween<double>(begin: 0.92, end: 1.0).animate(
