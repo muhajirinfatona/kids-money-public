@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../application/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/figma_avatar.dart';
+import 'sheets/add_child_sheet.dart';
 import 'tabs/parent_children_tab.dart';
 import 'tabs/parent_dashboard_tab.dart';
 import 'tabs/parent_missions_tab.dart';
@@ -21,10 +22,10 @@ class ParentShell extends StatelessWidget {
 
     final tabs = <Widget>[
       const ParentDashboardTab(key: ValueKey('parent_tab_0')),
-      const ParentChildrenTab(key: ValueKey('parent_tab_1')),
-      const ParentTransactionsTab(key: ValueKey('parent_tab_2')),
-      const ParentMissionsTab(key: ValueKey('parent_tab_3')),
-      const ParentReportsTab(key: ValueKey('parent_tab_4')),
+      const ParentTransactionsTab(key: ValueKey('parent_tab_1')),
+      const ParentMissionsTab(key: ValueKey('parent_tab_2')),
+      const ParentReportsTab(key: ValueKey('parent_tab_3')),
+      const ParentChildrenTab(key: ValueKey('parent_tab_4')),
     ];
 
     final currentTab = state.parentTab.clamp(0, tabs.length - 1);
@@ -63,12 +64,6 @@ class ParentShell extends StatelessWidget {
             label: 'Beranda',
           ),
           const NavigationDestination(
-            icon: Icon(Icons.people_outline_rounded),
-            selectedIcon:
-                Icon(Icons.people_rounded, color: AppColors.brandPrimary),
-            label: 'Anak',
-          ),
-          const NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon:
                 Icon(Icons.receipt_long_rounded, color: AppColors.brandPrimary),
@@ -95,6 +90,12 @@ class ParentShell extends StatelessWidget {
             selectedIcon:
                 Icon(Icons.bar_chart_rounded, color: AppColors.brandPrimary),
             label: 'Laporan',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon:
+                Icon(Icons.person_rounded, color: AppColors.brandPrimary),
+            label: 'Profil',
           ),
         ],
       ),
@@ -210,6 +211,40 @@ class _ParentTopHeader extends StatelessWidget {
                     ),
                   );
                 }),
+                InkWell(
+                  onTap: () => showAddChildSheet(context),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.parentSurface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppColors.brandPrimary.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.add_rounded,
+                          size: 16,
+                          color: AppColors.brandPrimary,
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'Tambah',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.brandPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

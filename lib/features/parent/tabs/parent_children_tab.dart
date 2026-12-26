@@ -3,157 +3,58 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../application/app_state.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/figma_avatar.dart';
 import '../../../core/widgets/section_header.dart';
-import '../../../domain/models/kids_money_models.dart';
-import '../sheets/add_balance_sheet.dart';
-import '../sheets/add_child_sheet.dart';
 import '../sheets/parent_settings_sheet.dart';
 import '../sheets/privacy_help_sheet.dart';
 
-/// Parent Mode Anak tab: child profiles, 3-wallet mini pills, quick actions,
-/// and PIN & family settings card.
+/// Tab Profil & Pengaturan Aplikasi untuk Orang Tua.
 class ParentChildrenTab extends StatelessWidget {
   const ParentChildrenTab({super.key});
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final children = state.children;
     final settings = state.settings;
+    final email = SupabaseConfig.isConfigured
+        ? Supabase.instance.client.auth.currentUser?.email
+        : null;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
-        SectionHeader(
-          title: 'Daftar Anak',
-          trailing: FilledButton.icon(
-            onPressed: () => showAddChildSheet(context),
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Tambah Anak'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-            ),
-          ),
-        ),
+        const SectionHeader(title: 'Profil & Pengaturan'),
         const SizedBox(height: 12),
-        if (children.isEmpty)
-          EmptyState(
-            icon: Icons.child_care_rounded,
-            title: 'Belum ada profil anak',
-            subtitle: 'Tambahkan profil anak untuk mulai mengelola uang saku.',
-            actionLabel: '+ Tambah Anak',
-            onAction: () => showAddChildSheet(context),
-          )
-        else
-          ...children.map((child) {
-            final isSelected = child.id == state.selectedChildId;
-            final balance = state.balances[child.id] ?? const WalletBalance();
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AppCard(
-                onTap: () => state.selectChild(child.id),
-                borderColor: isSelected
-                    ? AppColors.brandPrimary
-                    : AppColors.parentBorder,
-                color: AppColors.parentSurface,
+        AppCard(
+          child: Row(
+            children: [
+              const FigmaAvatar(
+                avatar: 'neutral',
+                name: 'Keluarga',
+                size: 48,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        FigmaAvatar(
-                          avatar: child.avatar,
-                          name: child.name,
-                          size: 48,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                child.name,
-                                style: AppTextStyles.title,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Usia ${child.age.replaceAll('_', '–')} tahun',
-                                style: AppTextStyles.caption,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          AppFormat.rupiah(balance.total),
-                          style: AppTextStyles.amountMedium.copyWith(
-                            color: AppColors.brandPrimary,
-                          ),
-                        ),
-                      ],
+                    const Text(
+                      'Keluarga Harmoni',
+                      style: AppTextStyles.title,
                     ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.parentBg,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: WalletType.values.map((wallet) {
-                          return Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  wallet.label,
-                                  style: AppTextStyles.caption,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  AppFormat.compactRupiah(
-                                    balance.amountFor(wallet),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.amountSmall,
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () {
-                          state.selectChild(child.id);
-                          showAddBalanceSheet(context);
-                        },
-                        icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text('Tambah Saldo'),
-                      ),
+                    const SizedBox(height: 2),
+                    Text(
+                      email ?? (state.isDemoMode ? 'Mode Demo' : 'Orang Tua'),
+                      style: AppTextStyles.caption,
                     ),
                   ],
                 ),
               ),
-            );
-          }),
-
-        const SizedBox(height: 16),
-        const SectionHeader(
-          title: 'Pengaturan',
+            ],
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 16),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,15 +62,16 @@ class ParentChildrenTab extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: AppColors.brandPrimarySoft,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
                       Icons.lock_outline_rounded,
                       color: AppColors.brandPrimary,
+                      size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),

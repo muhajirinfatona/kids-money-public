@@ -90,7 +90,7 @@ class _ParentDashboardTabState extends State<ParentDashboardTab> {
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
-                  onPressed: () => state.selectParentTab(3),
+                  onPressed: () => state.selectParentTab(2),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.brandAccent,
                     minimumSize: const Size(48, 48),
@@ -227,7 +227,7 @@ class _ParentDashboardTabState extends State<ParentDashboardTab> {
           title: 'Aktivitas Terbaru',
           subtitle: 'Transaksi terakhir ${child.name}',
           actionLabel: 'Lihat Semua',
-          onAction: () => state.selectParentTab(2),
+          onAction: () => state.selectParentTab(1),
         ),
         const SizedBox(height: 10),
         if (recentTx.isEmpty)

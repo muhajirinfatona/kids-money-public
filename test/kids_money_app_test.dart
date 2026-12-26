@@ -147,10 +147,10 @@ void main() {
 
       // Parent Mode bottom navigation tabs
       expect(find.text('Beranda'), findsOneWidget);
-      expect(find.text('Anak'), findsOneWidget);
       expect(find.text('Mutasi'), findsOneWidget);
       expect(find.text('Misi'), findsOneWidget);
       expect(find.text('Laporan'), findsOneWidget);
+      expect(find.text('Profil'), findsOneWidget);
 
       // Switch to Child Mode
       await tester.tap(find.text('Mode Anak'));
