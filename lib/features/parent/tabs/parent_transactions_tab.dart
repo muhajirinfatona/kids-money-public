@@ -77,25 +77,31 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
         const SizedBox(height: 12),
         Text('Filter Dompet', style: AppTextStyles.caption),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _FilterChipItem(
-              label: 'Semua Dompet',
-              selected: _walletFilter == null,
-              onTap: () => setState(() => _walletFilter = null),
+        SizedBox(
+          width: double.infinity,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _FilterChipItem(
+                  label: 'Semua',
+                  selected: _walletFilter == null,
+                  onTap: () => setState(() => _walletFilter = null),
+                ),
+                for (final wallet in WalletType.values) ...[
+                  const SizedBox(width: 6),
+                  _FilterChipItem(
+                    label: wallet.label,
+                    selected: _walletFilter == wallet,
+                    activeBg: WalletBadge.bgColor(wallet),
+                    activeFg: WalletBadge.fgColor(wallet),
+                    dotColor: WalletBadge.barColor(wallet),
+                    onTap: () => setState(() => _walletFilter = wallet),
+                  ),
+                ],
+              ],
             ),
-            for (final wallet in WalletType.values)
-              _FilterChipItem(
-                label: wallet.label,
-                selected: _walletFilter == wallet,
-                activeBg: WalletBadge.bgColor(wallet),
-                activeFg: WalletBadge.fgColor(wallet),
-                dotColor: WalletBadge.barColor(wallet),
-                onTap: () => setState(() => _walletFilter = wallet),
-              ),
-          ],
+          ),
         ),
         const SizedBox(height: 16),
         if (filtered.isEmpty)
@@ -166,6 +172,9 @@ class _FilterChipItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChoiceChip(
+      showCheckmark: false,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -178,7 +187,7 @@ class _FilterChipItem extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 5),
           ],
           Text(label),
         ],
@@ -190,7 +199,7 @@ class _FilterChipItem extends StatelessWidget {
         color: selected ? activeFg : AppColors.parentBorder,
       ),
       labelStyle: TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         color: selected ? activeFg : AppColors.parentTextSecondary,
       ),
