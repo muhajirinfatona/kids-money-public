@@ -152,7 +152,7 @@ class _ParentDashboardTabState extends State<ParentDashboardTab> {
                     child: FilledButton.icon(
                       onPressed: () => showAddBalanceSheet(context),
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('+ Tambah Saldo'),
+                      label: const Text('Tambah Saldo'),
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: AppColors.brandPrimary,

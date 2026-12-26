@@ -362,13 +362,24 @@ class _WalletCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    'Detail →',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: fg,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Detail',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: fg,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 14,
+                        color: fg,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -390,6 +401,26 @@ class _PrimaryGoalCard extends StatelessWidget {
   final SavingsGoal goal;
   final VoidCallback onFund;
   final VoidCallback onViewAll;
+
+  static IconData _goalIconFor(SavingsGoal goal) {
+    final lower = goal.title.toLowerCase();
+    if (lower.contains('sepeda') || goal.icon == '🚲') {
+      return Icons.directions_bike_rounded;
+    }
+    if (lower.contains('boneka') ||
+        lower.contains('mainan') ||
+        goal.icon == '🧸' ||
+        goal.icon == '🎮') {
+      return Icons.toys_rounded;
+    }
+    if (lower.contains('buku') || goal.icon == '📚') {
+      return Icons.menu_book_rounded;
+    }
+    if (lower.contains('hadiah') || goal.icon == '🎁') {
+      return Icons.card_giftcard_rounded;
+    }
+    return Icons.flag_rounded;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +449,11 @@ class _PrimaryGoalCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
-                  child: Text(goal.icon, style: const TextStyle(fontSize: 24)),
+                  child: Icon(
+                    _goalIconFor(goal),
+                    color: AppColors.brandAccent,
+                    size: 24,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
