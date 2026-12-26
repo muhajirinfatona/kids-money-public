@@ -13,6 +13,8 @@ jobs:
   build-android:
     name: Analyze, Test & Build Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEYSTORE_PASSWORD }}
@@ -90,3 +92,14 @@ jobs:
         with:
           name: kids-money-release-aab
           path: build/app/outputs/bundle/release/app-release.aab
+
+      - name: Publish Direct APK to GitHub Releases
+        if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Kids Money Release APK
+          body: Direct release APK for Kids Money (signed & connected to Supabase).
+          files: build/app/outputs/flutter-apk/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
