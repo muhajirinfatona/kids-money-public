@@ -56,7 +56,7 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Aturan Transaksi',
+                    'Aturan',
                     style: AppTextStyles.title,
                   ),
                   TextButton(
@@ -79,9 +79,9 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
                 icon: Icons.pie_chart_outline_rounded,
                 iconBg: AppColors.brandPrimarySoft,
                 iconColor: AppColors.brandPrimary,
-                title: 'Bagi Otomatis Pemasukan',
+                title: 'Bagi Otomatis',
                 subtitle:
-                    '${settings.spendRatio}% Jajan • ${settings.saveRatio}% Tabungan • ${settings.shareRatio}% Berbagi',
+                    '${settings.spendRatio}% • ${settings.saveRatio}% • ${settings.shareRatio}%',
                 value: settings.autoSplitIncome,
                 onChanged: (val) => state.updateSettings(autoSplitIncome: val),
               ),
@@ -90,8 +90,7 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
                 icon: Icons.verified_user_outlined,
                 iconBg: AppColors.spendBg,
                 iconColor: AppColors.spendFg,
-                title: 'Persetujuan Belanja Anak',
-                subtitle: 'Konfirmasi orang tua sebelum jajan',
+                title: 'Izin Belanja Anak',
                 value: settings.requireApprovalForSpend,
                 onChanged: (val) =>
                     state.updateSettings(requireApprovalForSpend: val),
@@ -276,7 +275,7 @@ class _CompactRuleRow extends StatelessWidget {
     required this.iconBg,
     required this.iconColor,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.value,
     required this.onChanged,
   });
@@ -285,14 +284,14 @@ class _CompactRuleRow extends StatelessWidget {
   final Color iconBg;
   final Color iconColor;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
           Container(
@@ -311,15 +310,20 @@ class _CompactRuleRow extends StatelessWidget {
               children: [
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.body.copyWith(
                     fontWeight: FontWeight.w500,
                     fontSize: 13,
                   ),
                 ),
-                Text(
-                  subtitle,
-                  style: AppTextStyles.caption.copyWith(fontSize: 11),
-                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption.copyWith(fontSize: 11),
+                  ),
               ],
             ),
           ),
