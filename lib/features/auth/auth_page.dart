@@ -312,8 +312,10 @@ class _AuthPageState extends State<AuthPage> {
                   else
                     _buildAuthFormCard(),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
                     children: [
                       TextButton(
                         onPressed: () => showPrivacyPolicySheet(context),
