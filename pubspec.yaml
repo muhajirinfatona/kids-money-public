@@ -12,5 +12,14 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.3
 flutter:
   uses-material-design: true
+  assets:
+    - assets/branding/kids_money_logo.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/branding/kids_money_logo.png
+  min_sdk_android: 21

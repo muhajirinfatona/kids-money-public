@@ -41,6 +41,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Generate Kids Money launcher icon
+        run: dart run flutter_launcher_icons
+
       - name: Run Flutter Analyze
         run: flutter analyze
 
