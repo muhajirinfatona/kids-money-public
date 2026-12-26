@@ -7,6 +7,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/wallet_badge.dart';
 import '../../../domain/models/kids_money_models.dart';
 import '../sheets/add_balance_sheet.dart';
+import '../sheets/parent_settings_sheet.dart';
 import '../widgets/transaction_tile.dart';
 
 enum _TxTypeFilter { all, income, expense }
@@ -27,6 +28,7 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final child = state.selectedChild;
+    final settings = state.settings;
 
     final filtered = state.selectedTransactions.where((tx) {
       if (_typeFilter == _TxTypeFilter.income && !tx.isIncome) return false;
@@ -45,6 +47,59 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Aturan Transaksi',
+                    style: AppTextStyles.title,
+                  ),
+                  TextButton(
+                    onPressed: () => showParentSettingsSheet(context),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      'Ubah rasio',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Divider(height: 1),
+              _CompactRuleRow(
+                icon: Icons.pie_chart_outline_rounded,
+                iconBg: AppColors.brandPrimarySoft,
+                iconColor: AppColors.brandPrimary,
+                title: 'Bagi Otomatis Pemasukan',
+                subtitle:
+                    '${settings.spendRatio}% Jajan • ${settings.saveRatio}% Tabungan • ${settings.shareRatio}% Berbagi',
+                value: settings.autoSplitIncome,
+                onChanged: (val) => state.updateSettings(autoSplitIncome: val),
+              ),
+              const Divider(height: 1),
+              _CompactRuleRow(
+                icon: Icons.verified_user_outlined,
+                iconBg: AppColors.spendBg,
+                iconColor: AppColors.spendFg,
+                title: 'Persetujuan Belanja Anak',
+                subtitle: 'Konfirmasi orang tua sebelum jajan',
+                value: settings.requireApprovalForSpend,
+                onChanged: (val) =>
+                    state.updateSettings(requireApprovalForSpend: val),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         Text('Filter Tipe', style: AppTextStyles.caption),
         const SizedBox(height: 8),
         Wrap(
@@ -210,6 +265,69 @@ class _FilterChipItem extends StatelessWidget {
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: selected ? activeFg : AppColors.parentTextSecondary,
+      ),
+    );
+  }
+}
+
+class _CompactRuleRow extends StatelessWidget {
+  const _CompactRuleRow({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 17, color: iconColor),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.caption.copyWith(fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          Switch.adaptive(
+            value: value,
+            onChanged: onChanged,
+          ),
+        ],
       ),
     );
   }

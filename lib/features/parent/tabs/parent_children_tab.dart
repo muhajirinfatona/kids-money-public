@@ -16,7 +16,6 @@ class ParentChildrenTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final settings = state.settings;
     final email = SupabaseConfig.isConfigured
         ? Supabase.instance.client.auth.currentUser?.email
         : null;
@@ -79,40 +78,6 @@ class ParentChildrenTab extends StatelessWidget {
                   color: AppColors.brandPrimary,
                 ),
                 tooltip: 'Edit profil',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              SwitchListTile(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                value: settings.autoSplitIncome,
-                onChanged: (val) => state.updateSettings(autoSplitIncome: val),
-                title: const Text(
-                  'Bagi Otomatis Pemasukan',
-                  style: AppTextStyles.body,
-                ),
-                subtitle: Text(
-                  '${settings.spendRatio}% Jajan • ${settings.saveRatio}% Tabungan • ${settings.shareRatio}% Berbagi',
-                  style: AppTextStyles.caption,
-                ),
-              ),
-              const Divider(height: 1),
-              SwitchListTile(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                value: settings.requireApprovalForSpend,
-                onChanged: (val) =>
-                    state.updateSettings(requireApprovalForSpend: val),
-                title: const Text(
-                  'Persetujuan Belanja Anak',
-                  style: AppTextStyles.body,
-                ),
               ),
             ],
           ),
