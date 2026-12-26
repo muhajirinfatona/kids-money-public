@@ -213,8 +213,8 @@ class _ParentDashboardTabState extends State<ParentDashboardTab> {
             ),
             _QuickActionCard(
               icon: Icons.savings_rounded,
-              iconColor: AppColors.saveFg,
-              iconBg: AppColors.saveBg,
+              iconColor: AppColors.shareFg,
+              iconBg: AppColors.shareBg,
               label: '+ Target Impian',
               onTap: () => showCreateGoalSheet(context),
             ),

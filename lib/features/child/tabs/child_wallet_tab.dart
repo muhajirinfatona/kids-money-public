@@ -298,6 +298,7 @@ class _WalletCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = WalletBadge.bgColor(wallet);
+    final border = WalletBadge.borderColor(wallet);
     final fg = WalletBadge.fgColor(wallet);
 
     return Material(
@@ -312,7 +313,7 @@ class _WalletCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.parentSurface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.parentBorder, width: 1),
+            border: Border.all(color: border, width: 1.5),
           ),
           child: Row(
             children: [
@@ -329,7 +330,7 @@ class _WalletCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   wallet.label,
-                  style: AppTextStyles.title,
+                  style: AppTextStyles.title.copyWith(color: fg),
                 ),
               ),
               const SizedBox(width: 10),
@@ -340,10 +341,10 @@ class _WalletCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color: AppColors.parentTextMuted,
+                color: fg,
               ),
             ],
           ),

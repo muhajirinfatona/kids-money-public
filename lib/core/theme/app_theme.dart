@@ -35,24 +35,24 @@ class AppColors {
   static const childTextPrimary = Color(0xFF121718);
   static const childTextSecondary = Color(0xFF475569);
 
-  // 3-Color System:
-  // 1. Primary Blue (#1073F5 / #D5E7FE)
-  // 2. Neutral Ramp (#F5F7FA, #FFFFFF, #E5E7EB, #111827, #6B7280)
-  // 3. Warm Amber (#D97706 / #FEF3C7)
-  static const spendBg = Color(0xFFD5E7FE);
-  static const spendBorder = Color(0xFFE5E7EB);
-  static const spendFg = Color(0xFF1073F5);
-  static const spendBar = Color(0xFF1073F5);
+  // Harmonious 3-Color System:
+  // 1. Primary Royal Blue (#1073F5 / #D5E7FE) -> Brand & Tabungan
+  // 2. Emerald Mint (#059669 / #D1FAE5) -> Growth & Berbagi
+  // 3. Warm Amber (#D97706 / #FEF3C7) -> Jajan & Highlights
+  static const spendBg = Color(0xFFFEF3C7);
+  static const spendBorder = Color(0xFFFCD34D);
+  static const spendFg = Color(0xFFB45309);
+  static const spendBar = Color(0xFFD97706);
 
-  static const saveBg = Color(0xFFFEF3C7);
-  static const saveBorder = Color(0xFFE5E7EB);
-  static const saveFg = Color(0xFFD97706);
-  static const saveBar = Color(0xFFD97706);
+  static const saveBg = Color(0xFFD5E7FE);
+  static const saveBorder = Color(0xFF93C5FD);
+  static const saveFg = Color(0xFF1073F5);
+  static const saveBar = Color(0xFF1073F5);
 
-  static const shareBg = Color(0xFFF3F4F6);
-  static const shareBorder = Color(0xFFE5E7EB);
-  static const shareFg = Color(0xFF374151);
-  static const shareBar = Color(0xFF6B7280);
+  static const shareBg = Color(0xFFD1FAE5);
+  static const shareBorder = Color(0xFF6EE7B7);
+  static const shareFg = Color(0xFF047857);
+  static const shareBar = Color(0xFF059669);
 }
 
 /// Shared text styles with Inter typography and tabular figures for Rupiah.
