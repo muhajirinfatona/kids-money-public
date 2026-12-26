@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/wallet_badge.dart';
 import '../../../domain/models/kids_money_models.dart';
 import '../sheets/add_balance_sheet.dart';
 import '../widgets/transaction_tile.dart';
@@ -46,52 +47,55 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
       children: [
         Text('Filter Tipe', style: AppTextStyles.caption),
         const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _FilterChipItem(
-                label: 'Semua',
-                selected: _typeFilter == _TxTypeFilter.all,
-                onTap: () => setState(() => _typeFilter = _TxTypeFilter.all),
-              ),
-              const SizedBox(width: 8),
-              _FilterChipItem(
-                label: 'Masuk',
-                selected: _typeFilter == _TxTypeFilter.income,
-                onTap: () => setState(() => _typeFilter = _TxTypeFilter.income),
-              ),
-              const SizedBox(width: 8),
-              _FilterChipItem(
-                label: 'Keluar',
-                selected: _typeFilter == _TxTypeFilter.expense,
-                onTap: () => setState(() => _typeFilter = _TxTypeFilter.expense),
-              ),
-            ],
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _FilterChipItem(
+              label: 'Semua',
+              selected: _typeFilter == _TxTypeFilter.all,
+              onTap: () => setState(() => _typeFilter = _TxTypeFilter.all),
+            ),
+            _FilterChipItem(
+              label: 'Masuk',
+              selected: _typeFilter == _TxTypeFilter.income,
+              activeBg: AppColors.shareBg,
+              activeFg: AppColors.shareFg,
+              dotColor: AppColors.shareBar,
+              onTap: () => setState(() => _typeFilter = _TxTypeFilter.income),
+            ),
+            _FilterChipItem(
+              label: 'Keluar',
+              selected: _typeFilter == _TxTypeFilter.expense,
+              activeBg: AppColors.spendBg,
+              activeFg: AppColors.spendFg,
+              dotColor: AppColors.spendBar,
+              onTap: () => setState(() => _typeFilter = _TxTypeFilter.expense),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         Text('Filter Dompet', style: AppTextStyles.caption),
         const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _FilterChipItem(
+              label: 'Semua Dompet',
+              selected: _walletFilter == null,
+              onTap: () => setState(() => _walletFilter = null),
+            ),
+            for (final wallet in WalletType.values)
               _FilterChipItem(
-                label: 'Semua Dompet',
-                selected: _walletFilter == null,
-                onTap: () => setState(() => _walletFilter = null),
+                label: wallet.label,
+                selected: _walletFilter == wallet,
+                activeBg: WalletBadge.bgColor(wallet),
+                activeFg: WalletBadge.fgColor(wallet),
+                dotColor: WalletBadge.barColor(wallet),
+                onTap: () => setState(() => _walletFilter = wallet),
               ),
-              for (final wallet in WalletType.values) ...[
-                const SizedBox(width: 8),
-                _FilterChipItem(
-                  label: wallet.label,
-                  selected: _walletFilter == wallet,
-                  onTap: () => setState(() => _walletFilter = wallet),
-                ),
-              ],
-            ],
-          ),
+          ],
         ),
         const SizedBox(height: 16),
         if (filtered.isEmpty)
@@ -147,27 +151,48 @@ class _FilterChipItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.activeBg = AppColors.brandPrimarySoft,
+    this.activeFg = AppColors.brandPrimary,
+    this.dotColor,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Color activeBg;
+  final Color activeFg;
+  final Color? dotColor;
 
   @override
   Widget build(BuildContext context) {
     return ChoiceChip(
-      label: Text(label),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dotColor != null) ...[
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Text(label),
+        ],
+      ),
       selected: selected,
       onSelected: (_) => onTap(),
-      selectedColor: AppColors.brandPrimarySoft,
+      selectedColor: activeBg,
       side: BorderSide(
-        color: selected ? AppColors.brandPrimary : AppColors.parentBorder,
+        color: selected ? activeFg : AppColors.parentBorder,
       ),
       labelStyle: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color:
-            selected ? AppColors.brandPrimary : AppColors.parentTextSecondary,
+        color: selected ? activeFg : AppColors.parentTextSecondary,
       ),
     );
   }
