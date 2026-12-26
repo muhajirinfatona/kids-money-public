@@ -26,8 +26,7 @@ class ChildWalletTab extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
         const SectionHeader(
-          title: '3 Dompetku',
-          subtitle: 'Ketuk dompet untuk lihat kegunaan & catatan terakhir',
+          title: 'Dompetku',
         ),
         const SizedBox(height: 12),
         Column(
@@ -59,8 +58,7 @@ class ChildWalletTab extends StatelessWidget {
           const SizedBox(height: 20),
         ],
         const SectionHeader(
-          title: 'Aksi Cepat',
-          subtitle: 'Catat uangmu dengan mudah',
+          title: 'Aksi cepat',
         ),
         const SizedBox(height: 12),
         _QuickActionsGrid(state: state),
@@ -300,88 +298,52 @@ class _WalletCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = WalletBadge.bgColor(wallet);
-    final border = WalletBadge.borderColor(wallet);
     final fg = WalletBadge.fgColor(wallet);
 
     return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(16),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 72),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: border, width: 2),
+            color: AppColors.parentSurface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.parentBorder, width: 1),
           ),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(12),
+                  color: bg,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(wallet.icon, color: fg, size: 24),
+                child: Icon(wallet.icon, color: fg, size: 22),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      wallet.label,
-                      style: AppTextStyles.title.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      wallet.description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.childTextSecondary,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  wallet.label,
+                  style: AppTextStyles.title,
                 ),
               ),
               const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    AppFormat.rupiah(amount),
-                    style: AppTextStyles.amountMedium.copyWith(
-                      color: AppColors.childTextPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Detail',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: fg,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 14,
-                        color: fg,
-                      ),
-                    ],
-                  ),
-                ],
+              Text(
+                AppFormat.rupiah(amount),
+                style: AppTextStyles.amountMedium.copyWith(
+                  color: AppColors.childTextPrimary,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.parentTextMuted,
               ),
             ],
           ),

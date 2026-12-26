@@ -132,7 +132,8 @@ class _ParentTopHeader extends StatelessWidget {
           Row(
             children: [
               const FigmaAvatar(
-                avatar: 'bear',
+                avatar: 'neutral',
+                name: 'Keluarga',
                 size: 44,
               ),
               const SizedBox(width: 12),
@@ -198,10 +199,12 @@ class _ParentTopHeader extends StatelessWidget {
                           children: [
                             FigmaAvatar(
                               avatar: child.avatar,
+                              name: child.name,
                               size: 24,
                               backgroundColor: selected
-                                  ? Colors.white.withValues(alpha: 0.22)
+                                  ? Colors.white
                                   : AppColors.brandPrimarySoft,
+                              foregroundColor: AppColors.brandPrimary,
                             ),
                             const SizedBox(width: 6),
                             Text(

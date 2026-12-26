@@ -132,7 +132,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1500));
       await tester.pumpAndSettle();
 
-      expect(find.text('Belajar dari uang saku'), findsOneWidget);
+      expect(find.text('Tiga dompet uang saku'), findsOneWidget);
       await tester.tap(find.text('Lewati'));
       await tester.pumpAndSettle();
 
@@ -156,7 +156,7 @@ void main() {
       await tester.tap(find.text('Mode Anak'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Dompetku'), findsOneWidget);
+      expect(find.text('Dompetku'), findsWidgets);
       expect(find.text('Impianku'), findsOneWidget);
       expect(find.text('Misiku'), findsOneWidget);
       expect(find.text('Teman AI'), findsOneWidget);

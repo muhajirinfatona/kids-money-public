@@ -1,124 +1,108 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/app_theme.dart';
 
-class FigmaAvatarOption {
-  const FigmaAvatarOption({
+class AvatarColorOption {
+  const AvatarColorOption({
     required this.id,
     required this.label,
-    required this.assetPath,
+    required this.bg,
+    required this.fg,
   });
 
   final String id;
   final String label;
-  final String assetPath;
+  final Color bg;
+  final Color fg;
 }
 
-/// 9 avatar hewan ilustrasi dari Figma Money Me UI Kit.
-const kFigmaAvatars = <FigmaAvatarOption>[
-  FigmaAvatarOption(
-    id: 'cat',
-    label: 'Kucing',
-    assetPath: 'assets/figma/avatar_cat.svg',
+/// Pilihan warna avatar bersih tanpa gambar hewan (maksimal 3 warna utama).
+const kAvatarColors = <AvatarColorOption>[
+  AvatarColorOption(
+    id: 'blue',
+    label: 'Biru',
+    bg: AppColors.brandPrimarySoft,
+    fg: AppColors.brandPrimary,
   ),
-  FigmaAvatarOption(
-    id: 'dog',
-    label: 'Anjing',
-    assetPath: 'assets/figma/avatar_dog.svg',
+  AvatarColorOption(
+    id: 'amber',
+    label: 'Kuning',
+    bg: AppColors.brandAccentSoft,
+    fg: AppColors.brandAccent,
   ),
-  FigmaAvatarOption(
-    id: 'monkey',
-    label: 'Monyet',
-    assetPath: 'assets/figma/avatar_monkey.svg',
-  ),
-  FigmaAvatarOption(
-    id: 'bear',
-    label: 'Beruang',
-    assetPath: 'assets/figma/avatar_bear.svg',
-  ),
-  FigmaAvatarOption(
-    id: 'elephant',
-    label: 'Gajah',
-    assetPath: 'assets/figma/avatar_elephant.svg',
-  ),
-  FigmaAvatarOption(
-    id: 'walrus',
-    label: 'Walrus',
-    assetPath: 'assets/figma/avatar_walrus.svg',
-  ),
-  FigmaAvatarOption(
-    id: 'tiger',
-    label: 'Harimau',
-    assetPath: 'assets/figma/avatar_tiger.svg',
-  ),
-  FigmaAvatarOption(
-    id: 'fox',
-    label: 'Rubah',
-    assetPath: 'assets/figma/avatar_fox.svg',
-  ),
-  FigmaAvatarOption(
-    id: 'duck',
-    label: 'Bebek',
-    assetPath: 'assets/figma/avatar_duck.svg',
+  AvatarColorOption(
+    id: 'neutral',
+    label: 'Netral',
+    bg: Color(0xFFE5E7EB),
+    fg: Color(0xFF111827),
   ),
 ];
 
-/// Widget avatar lingkaran `#D5E7FE` dengan ilustrasi vektor dari Figma.
+/// Avatar inisial modern yang bersih (tanpa hewan atau emoji).
 class FigmaAvatar extends StatelessWidget {
   const FigmaAvatar({
     required this.avatar,
+    this.name,
     this.size = 44,
-    this.backgroundColor = AppColors.brandPrimarySoft,
+    this.backgroundColor,
+    this.foregroundColor,
     super.key,
   });
 
   final String avatar;
+  final String? name;
   final double size;
-  final Color backgroundColor;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
 
-  static String? resolveAsset(String value) {
-    final key = value.trim().toLowerCase();
-    for (final opt in kFigmaAvatars) {
-      if (key == opt.id || key == 'avatar_${opt.id}') {
-        return opt.assetPath;
-      }
-    }
-    // Pemetaan fallback untuk data lama berbasis emoji.
-    return switch (value) {
-      '🧑🏻' || '👦🏻' => 'assets/figma/avatar_cat.svg',
-      '👧🏻' => 'assets/figma/avatar_duck.svg',
-      '👨🏻' => 'assets/figma/avatar_fox.svg',
-      '👩🏻' => 'assets/figma/avatar_bear.svg',
-      '🧒🏻' => 'assets/figma/avatar_monkey.svg',
-      '🦁' => 'assets/figma/avatar_tiger.svg',
-      '🐼' => 'assets/figma/avatar_bear.svg',
-      '🐰' => 'assets/figma/avatar_dog.svg',
-      _ => null,
+  static AvatarColorOption _resolveColor(String value) {
+    final lower = value.trim().toLowerCase();
+    return switch (lower) {
+      'amber' || 'duck' || 'fox' || 'tiger' || '👧🏻' => kAvatarColors[1],
+      'neutral' || 'bear' || 'walrus' || '👩🏻' => kAvatarColors[2],
+      _ => kAvatarColors[0],
     };
+  }
+
+  String _initialText() {
+    final trimmedName = name?.trim() ?? '';
+    if (trimmedName.isNotEmpty) {
+      return trimmedName[0].toUpperCase();
+    }
+    final clean = avatar.trim();
+    if (clean.length == 1 && RegExp(r'[A-Za-z0-9]').hasMatch(clean)) {
+      return clean.toUpperCase();
+    }
+    return '';
   }
 
   @override
   Widget build(BuildContext context) {
-    final asset = resolveAsset(avatar);
+    final palette = _resolveColor(avatar);
+    final bg = backgroundColor ?? palette.bg;
+    final fg = foregroundColor ?? palette.fg;
+    final initial = _initialText();
+
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: bg,
         shape: BoxShape.circle,
       ),
-      clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.all(size * 0.14),
-      child: asset != null
-          ? SvgPicture.asset(
-              asset,
-              fit: BoxFit.contain,
-            )
-          : Center(
-              child: Text(
-                avatar.isEmpty ? '🙂' : avatar,
-                style: TextStyle(fontSize: size * 0.48),
+      alignment: Alignment.center,
+      child: initial.isNotEmpty
+          ? Text(
+              initial,
+              style: TextStyle(
+                fontSize: size * 0.42,
+                fontWeight: FontWeight.w600,
+                color: fg,
               ),
+            )
+          : Icon(
+              Icons.person_rounded,
+              size: size * 0.52,
+              color: fg,
             ),
     );
   }

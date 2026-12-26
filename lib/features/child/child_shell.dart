@@ -126,8 +126,10 @@ class _ChildHeader extends StatelessWidget {
                 children: [
                   FigmaAvatar(
                     avatar: child.avatar,
-                    size: 52,
-                    backgroundColor: Colors.white.withValues(alpha: 0.25),
+                    name: child.name,
+                    size: 48,
+                    backgroundColor: Colors.white,
+                    foregroundColor: AppColors.brandPrimary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -147,7 +149,7 @@ class _ChildHeader extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Dompet belajar anak',
+                          'Mode anak',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,

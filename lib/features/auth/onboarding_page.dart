@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/app_theme.dart';
 
 class OnboardingPage extends StatefulWidget {
@@ -17,25 +16,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   static const _slides = [
     (
-      title: 'Belajar dari uang saku',
-      body:
-          'Catat uang masuk dan keluar anak dalam Rupiah, lalu bagi ke dompet Jajan, Tabungan, dan Berbagi.',
-      asset: 'assets/figma/avatar_cat.svg',
-      badge: 'Tiga dompet',
+      title: 'Tiga dompet uang saku',
+      body: 'Bagi uang anak ke dompet Jajan, Tabungan, dan Berbagi.',
+      icon: Icons.account_balance_wallet_rounded,
     ),
     (
-      title: 'Menabung dengan tujuan',
-      body:
-          'Tetapkan target tabungan bersama anak dan pantau progresnya setiap kali menyisihkan uang.',
-      asset: 'assets/figma/piggy_bank.svg',
-      badge: 'Target tabungan',
+      title: 'Target tabungan jelas',
+      body: 'Pantau progres tabungan anak menuju impiannya.',
+      icon: Icons.savings_rounded,
     ),
     (
-      title: 'Misi bersama orang tua',
-      body:
-          'Berikan misi berhadiah untuk melatih tanggung jawab. Imbalan baru dicatat setelah Anda menyetujuinya.',
-      asset: 'assets/figma/avatar_bear.svg',
-      badge: 'Kendali orang tua',
+      title: 'Misi dengan izin orang tua',
+      body: 'Imbalan misi baru masuk setelah Anda menyetujuinya.',
+      icon: Icons.task_alt_rounded,
     ),
   ];
 
@@ -101,53 +94,31 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   onPageChanged: (i) => setState(() => _index = i),
                   itemBuilder: (context, i) {
                     final slide = _slides[i];
-                    final isPiggy = slide.asset.contains('piggy_bank');
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          width: 148,
-                          height: 148,
-                          padding: EdgeInsets.all(isPiggy ? 28 : 20),
+                          width: 112,
+                          height: 112,
                           decoration: BoxDecoration(
-                            color: isPiggy
-                                ? AppColors.brandPrimary
-                                : AppColors.brandPrimarySoft,
-                            borderRadius: BorderRadius.circular(40),
+                            color: AppColors.brandPrimarySoft,
+                            borderRadius: BorderRadius.circular(32),
                           ),
-                          child: SvgPicture.asset(
-                            slide.asset,
-                            fit: BoxFit.contain,
+                          child: Icon(
+                            slide.icon,
+                            size: 52,
+                            color: AppColors.brandPrimary,
                           ),
                         ),
                         const SizedBox(height: 28),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.brandPrimarySoft,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            slide.badge,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.brandPrimary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
                           style: AppTextStyles.screenTitle,
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 320),
+                          constraints: const BoxConstraints(maxWidth: 300),
                           child: Text(
                             slide.body,
                             textAlign: TextAlign.center,

@@ -72,6 +72,7 @@ class ParentChildrenTab extends StatelessWidget {
                       children: [
                         FigmaAvatar(
                           avatar: child.avatar,
+                          name: child.name,
                           size: 48,
                         ),
                         const SizedBox(width: 12),
