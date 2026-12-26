@@ -128,15 +128,17 @@ class _ParentTopHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              const FigmaAvatar(
+              FigmaAvatar(
                 avatar: 'neutral',
-                name: 'Keluarga',
+                name: state.parentDisplayName,
                 size: 44,
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Keluarga Harmoni',
+                  state.parentDisplayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.title,
                 ),
               ),

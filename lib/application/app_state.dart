@@ -19,6 +19,7 @@ class AppState extends ChangeNotifier {
   bool isInitialized = false;
   bool isAuthenticated = false;
   bool isDemoMode = false;
+  String parentDisplayName = 'Orang Tua';
   String? errorMessage;
 
   List<ChildProfile> children = [];
@@ -516,9 +517,17 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  void enterAuthenticatedSession({bool demoMode = false}) {
+  void enterAuthenticatedSession({
+    bool demoMode = false,
+    String? parentName,
+  }) {
     isAuthenticated = true;
     isDemoMode = demoMode;
+    if (parentName != null && parentName.trim().isNotEmpty) {
+      parentDisplayName = parentName.trim();
+    } else if (demoMode) {
+      parentDisplayName = 'Keluarga Demo';
+    }
     notifyListeners();
   }
 

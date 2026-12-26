@@ -29,9 +29,9 @@ class ParentChildrenTab extends StatelessWidget {
         AppCard(
           child: Row(
             children: [
-              const FigmaAvatar(
+              FigmaAvatar(
                 avatar: 'neutral',
-                name: 'Keluarga',
+                name: state.parentDisplayName,
                 size: 48,
               ),
               const SizedBox(width: 12),
@@ -39,8 +39,8 @@ class ParentChildrenTab extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Keluarga Harmoni',
+                    Text(
+                      state.parentDisplayName,
                       style: AppTextStyles.title,
                     ),
                     const SizedBox(height: 2),

@@ -14,6 +14,17 @@ import 'features/parent/parent_shell.dart';
 
 const _kOnboardingSeenKey = 'kids_money_onboarding_seen_v1';
 
+String _resolveParentName(User? user) {
+  final fullName = user?.userMetadata?['full_name']?.toString().trim() ?? '';
+  if (fullName.isNotEmpty) return fullName;
+  final email = user?.email ?? '';
+  if (email.contains('@')) {
+    final prefix = email.split('@').first.trim();
+    if (prefix.isNotEmpty) return prefix;
+  }
+  return 'Orang Tua';
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SupabaseConfig.validate();
@@ -39,7 +50,11 @@ Future<void> main() async {
   final appState = AppState(repository: repository);
   await appState.initialize();
   if (hasActiveSession) {
-    appState.enterAuthenticatedSession(demoMode: false);
+    final user = Supabase.instance.client.auth.currentUser;
+    appState.enterAuthenticatedSession(
+      demoMode: false,
+      parentName: _resolveParentName(user),
+    );
   }
 
   runApp(
@@ -105,9 +120,12 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
   }
 
   Future<void> _onAuthenticated() async {
+    String? resolvedName;
     if (SupabaseConfig.isConfigured) {
       final client = Supabase.instance.client;
-      if (client.auth.currentUser != null) {
+      final user = client.auth.currentUser;
+      if (user != null) {
+        resolvedName = _resolveParentName(user);
         final remoteState = AppState(
           repository: SupabaseKidsMoneyRepository(client),
         );
@@ -125,7 +143,10 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
         }
       }
     }
-    _state.enterAuthenticatedSession(demoMode: false);
+    _state.enterAuthenticatedSession(
+      demoMode: false,
+      parentName: resolvedName,
+    );
   }
 
   Future<void> _onDemoLogin() async {
