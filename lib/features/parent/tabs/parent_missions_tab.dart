@@ -95,8 +95,9 @@ class _ParentMissionsTabState extends State<ParentMissionsTab> {
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: AppColors.brandPrimarySoft,
+            color: AppColors.parentSurface,
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.parentBorder),
           ),
           child: Row(
             children: [
@@ -105,16 +106,19 @@ class _ParentMissionsTabState extends State<ParentMissionsTab> {
                     ? 'Menunggu'
                     : 'Menunggu (${waitingTasks.length})',
                 selected: _segment == _MissionSegment.waiting,
+                activeColor: AppColors.spendBar,
                 onTap: () => setState(() => _segment = _MissionSegment.waiting),
               ),
               _SegmentPill(
                 label: 'Berjalan',
                 selected: _segment == _MissionSegment.active,
+                activeColor: AppColors.brandPrimary,
                 onTap: () => setState(() => _segment = _MissionSegment.active),
               ),
               _SegmentPill(
                 label: 'Selesai',
                 selected: _segment == _MissionSegment.completed,
+                activeColor: AppColors.shareBar,
                 onTap: () => setState(() => _segment = _MissionSegment.completed),
               ),
             ],
@@ -124,6 +128,16 @@ class _ParentMissionsTabState extends State<ParentMissionsTab> {
         if (displayed.isEmpty)
           EmptyState(
             icon: Icons.flag_rounded,
+            iconColor: switch (_segment) {
+              _MissionSegment.waiting => AppColors.spendFg,
+              _MissionSegment.active => AppColors.brandPrimary,
+              _MissionSegment.completed => AppColors.shareFg,
+            },
+            iconBgColor: switch (_segment) {
+              _MissionSegment.waiting => AppColors.spendBg,
+              _MissionSegment.active => AppColors.brandPrimarySoft,
+              _MissionSegment.completed => AppColors.shareBg,
+            },
             title: switch (_segment) {
               _MissionSegment.waiting => 'Belum ada misi menunggu',
               _MissionSegment.active => 'Belum ada misi berjalan',
@@ -301,11 +315,13 @@ class _SegmentPill extends StatelessWidget {
   const _SegmentPill({
     required this.label,
     required this.selected,
+    required this.activeColor,
     required this.onTap,
   });
 
   final String label;
   final bool selected;
+  final Color activeColor;
   final VoidCallback onTap;
 
   @override
@@ -318,7 +334,7 @@ class _SegmentPill extends StatelessWidget {
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? AppColors.brandPrimary : Colors.transparent,
+            color: selected ? activeColor : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -330,7 +346,7 @@ class _SegmentPill extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : AppColors.brandPrimary,
+              color: selected ? Colors.white : AppColors.parentTextSecondary,
             ),
           ),
         ),

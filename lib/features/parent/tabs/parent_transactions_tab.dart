@@ -107,6 +107,14 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
         if (filtered.isEmpty)
           EmptyState(
             icon: Icons.receipt_long_rounded,
+            iconColor: _typeFilter == _TxTypeFilter.expense ||
+                    _walletFilter == WalletType.spend
+                ? AppColors.spendFg
+                : AppColors.shareFg,
+            iconBgColor: _typeFilter == _TxTypeFilter.expense ||
+                    _walletFilter == WalletType.spend
+                ? AppColors.spendBg
+                : AppColors.shareBg,
             title: 'Belum ada mutasi',
             subtitle:
                 'Belum ada transaksi ${child.name} yang cocok dengan filter ini.',

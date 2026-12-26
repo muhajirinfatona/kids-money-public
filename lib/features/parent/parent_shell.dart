@@ -147,8 +147,8 @@ class _ParentTopHeader extends StatelessWidget {
                 icon: const Icon(Icons.child_care_rounded, size: 18),
                 label: const Text('Mode Anak'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.brandPrimarySoft,
-                  foregroundColor: AppColors.brandPrimary,
+                  backgroundColor: AppColors.shareBg,
+                  foregroundColor: AppColors.shareFg,
                   minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   shape: RoundedRectangleBorder(

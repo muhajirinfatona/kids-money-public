@@ -10,6 +10,8 @@ class EmptyState extends StatelessWidget {
     required this.subtitle,
     this.actionLabel,
     this.onAction,
+    this.iconColor = AppColors.brandPrimary,
+    this.iconBgColor = AppColors.brandPrimarySoft,
   });
 
   final IconData icon;
@@ -17,6 +19,8 @@ class EmptyState extends StatelessWidget {
   final String subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final Color iconColor;
+  final Color iconBgColor;
 
   @override
   Widget build(BuildContext context) {
@@ -34,11 +38,11 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: AppColors.brandPrimarySoft,
+            decoration: BoxDecoration(
+              color: iconBgColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 28, color: AppColors.brandPrimary),
+            child: Icon(icon, size: 28, color: iconColor),
           ),
           const SizedBox(height: 16),
           Text(
