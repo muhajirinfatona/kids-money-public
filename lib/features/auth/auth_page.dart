@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/supabase_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/error_messages.dart';
+import '../parent/sheets/privacy_help_sheet.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({
@@ -28,7 +29,9 @@ class _AuthPageState extends State<AuthPage> {
 
   bool _isRegister = false;
   bool _obscurePassword = true;
+  bool _acceptedTerms = false;
   bool _isSubmitting = false;
+  String? _pendingVerificationEmail;
   String? _errorText;
   String? _infoText;
 
@@ -41,6 +44,14 @@ class _AuthPageState extends State<AuthPage> {
     super.dispose();
   }
 
+  String _maskEmail(String email) {
+    final parts = email.split('@');
+    if (parts.length != 2) return email;
+    final name = parts.first;
+    final visible = name.length <= 2 ? name : name.substring(0, 2);
+    return '$visible***@${parts.last}';
+  }
+
   Future<void> _submit() async {
     setState(() {
       _errorText = null;
@@ -51,10 +62,18 @@ class _AuthPageState extends State<AuthPage> {
       return;
     }
 
+    if (_isRegister && !_acceptedTerms) {
+      setState(() {
+        _errorText =
+            'Setujui Kebijakan Privasi & Syarat Penggunaan sebelum mendaftar.';
+      });
+      return;
+    }
+
     if (!SupabaseConfig.isConfigured) {
       setState(() {
         _errorText =
-            'Server akun Supabase belum dikonfigurasi pada build ini. Gunakan tombol "Masuk Mode Demo" di bawah untuk mencoba langsung.';
+            'Layanan akun belum dikonfigurasi pada build ini. Hubungi pengelola aplikasi.';
       });
       return;
     }
@@ -76,8 +95,7 @@ class _AuthPageState extends State<AuthPage> {
         if (response.session == null) {
           if (mounted) {
             setState(() {
-              _infoText =
-                  'Pendaftaran berhasil! Silakan cek email Anda untuk verifikasi lalu masuk kembali.';
+              _pendingVerificationEmail = email;
               _isRegister = false;
             });
           }
@@ -103,6 +121,131 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  Future<void> _resendVerification() async {
+    final email = _pendingVerificationEmail;
+    if (email == null || !SupabaseConfig.isConfigured) return;
+
+    setState(() {
+      _isSubmitting = true;
+      _errorText = null;
+      _infoText = null;
+    });
+    try {
+      await Supabase.instance.client.auth.resend(
+        type: OtpType.signup,
+        email: email,
+      );
+      if (mounted) {
+        setState(() {
+          _infoText = 'Email verifikasi telah dikirim ulang.';
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _errorText = AppErrorFormatter.translate(e));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _showForgotPasswordDialog() async {
+    final resetCtrl = TextEditingController(text: _emailController.text.trim());
+    String? dialogError;
+    bool sending = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dlgCtx) => StatefulBuilder(
+        builder: (dlgCtx, setDlgState) => AlertDialog(
+          title: const Text('Reset kata sandi'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Masukkan email akun orang tua Anda untuk menerima tautan pemulihan kata sandi.',
+                style: AppTextStyles.caption,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: resetCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  hintText: 'orangtua@email.com',
+                ),
+              ),
+              if (dialogError != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  dialogError!,
+                  style: const TextStyle(
+                    color: AppColors.danger,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: sending ? null : () => Navigator.of(dlgCtx).pop(),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: sending
+                  ? null
+                  : () async {
+                      final email = resetCtrl.text.trim();
+                      if (!email.contains('@') || !email.contains('.')) {
+                        setDlgState(
+                          () => dialogError = 'Masukkan alamat email yang valid',
+                        );
+                        return;
+                      }
+                      if (!SupabaseConfig.isConfigured) {
+                        setDlgState(
+                          () => dialogError =
+                              'Layanan akun belum dikonfigurasi pada build ini.',
+                        );
+                        return;
+                      }
+                      setDlgState(() {
+                        sending = true;
+                        dialogError = null;
+                      });
+                      try {
+                        await Supabase.instance.client.auth
+                            .resetPasswordForEmail(email);
+                        if (dlgCtx.mounted) {
+                          Navigator.of(dlgCtx).pop();
+                        }
+                        if (mounted) {
+                          setState(() {
+                            _infoText =
+                                'Jika email terdaftar, tautan reset kata sandi telah dikirim.';
+                            _errorText = null;
+                          });
+                        }
+                      } catch (e) {
+                        setDlgState(() {
+                          sending = false;
+                          dialogError = AppErrorFormatter.translate(e);
+                        });
+                      }
+                    },
+              child: Text(sending ? 'Mengirim...' : 'Kirim tautan'),
+            ),
+          ],
+        ),
+      ),
+    );
+    resetCtrl.dispose();
+  }
+
   Future<void> _enterDemo() async {
     setState(() {
       _errorText = null;
@@ -125,23 +268,23 @@ class _AuthPageState extends State<AuthPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
                       Container(
-                        width: 52,
-                        height: 52,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: AppColors.brandPrimarySoft,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(14),
                           child: Image.asset(
                             'assets/branding/kids_money_logo.png',
                             fit: BoxFit.cover,
@@ -153,16 +296,9 @@ class _AuthPageState extends State<AuthPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Text('Kids Money', style: AppTextStyles.screenTitle),
                             Text(
-                              'Kids Money',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.parentTextPrimary,
-                              ),
-                            ),
-                            Text(
-                              'Akun Orang Tua & Keluarga',
+                              'Akun orang tua & keluarga',
                               style: AppTextStyles.caption,
                             ),
                           ],
@@ -171,205 +307,329 @@ class _AuthPageState extends State<AuthPage> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppColors.parentSurface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.parentBorder),
-                    ),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SegmentedButton<bool>(
-                            segments: const [
-                              ButtonSegment(
-                                value: false,
-                                label: Text('Masuk'),
-                                icon: Icon(Icons.login_rounded, size: 18),
-                              ),
-                              ButtonSegment(
-                                value: true,
-                                label: Text('Daftar'),
-                                icon: Icon(Icons.person_add_rounded, size: 18),
-                              ),
-                            ],
-                            selected: {_isRegister},
-                            onSelectionChanged: (selection) {
-                              setState(() {
-                                _isRegister = selection.first;
-                                _errorText = null;
-                                _infoText = null;
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 18),
-                          if (_isRegister) ...[
-                            TextFormField(
-                              controller: _nameController,
-                              textInputAction: TextInputAction.next,
-                              decoration: const InputDecoration(
-                                labelText: 'Nama Orang Tua / Keluarga',
-                                hintText: 'Contoh: Keluarga Pratama',
-                                prefixIcon: Icon(Icons.family_restroom_rounded),
-                              ),
-                              validator: (val) {
-                                if (!_isRegister) return null;
-                                if (val == null || val.trim().length < 2) {
-                                  return 'Masukkan nama minimal 2 karakter';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          TextFormField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Email',
-                              hintText: 'orangtua@email.com',
-                              prefixIcon: Icon(Icons.email_outlined),
-                            ),
-                            validator: (val) {
-                              if (val == null ||
-                                  !val.contains('@') ||
-                                  !val.contains('.')) {
-                                return 'Masukkan alamat email yang valid';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            controller: _passwordController,
-                            obscureText: _obscurePassword,
-                            textInputAction: _isRegister
-                                ? TextInputAction.next
-                                : TextInputAction.done,
-                            decoration: InputDecoration(
-                              labelText: 'Kata Sandi',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded),
-                              suffixIcon: IconButton(
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
-                              ),
-                            ),
-                            validator: (val) {
-                              if (val == null || val.length < 6) {
-                                return 'Kata sandi minimal 6 karakter';
-                              }
-                              return null;
-                            },
-                          ),
-                          if (_isRegister) ...[
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: _confirmController,
-                              obscureText: _obscurePassword,
-                              textInputAction: TextInputAction.done,
-                              decoration: const InputDecoration(
-                                labelText: 'Konfirmasi Kata Sandi',
-                                prefixIcon: Icon(Icons.verified_user_outlined),
-                              ),
-                              validator: (val) {
-                                if (!_isRegister) return null;
-                                if (val != _passwordController.text) {
-                                  return 'Konfirmasi kata sandi tidak cocok';
-                                }
-                                return null;
-                              },
-                            ),
-                          ],
-                          if (_errorText != null) ...[
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.dangerBg,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                _errorText!,
-                                style: const TextStyle(
-                                  color: AppColors.danger,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (_infoText != null) ...[
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.successBg,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                _infoText!,
-                                style: const TextStyle(
-                                  color: AppColors.success,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 18),
-                          FilledButton(
-                            onPressed: _isSubmitting ? null : _submit,
-                            child: _isSubmitting
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    _isRegister ? 'Daftar Akun' : 'Masuk',
-                                  ),
-                          ),
-                          if (!kReleaseMode) ...[
-                            const SizedBox(height: 10),
-                            OutlinedButton.icon(
-                              onPressed: _isSubmitting ? null : _enterDemo,
-                              icon: const Icon(
-                                Icons.play_circle_outline_rounded,
-                              ),
-                              label: const Text(
-                                'Masuk Mode Demo (Tanpa Akun)',
-                              ),
-                            ),
-                          ],
-                        ],
+                  if (_pendingVerificationEmail != null)
+                    _buildVerificationCard()
+                  else
+                    _buildAuthFormCard(),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      TextButton(
+                        onPressed: () => showPrivacyPolicySheet(context),
+                        child: const Text(
+                          'Kebijakan privasi & syarat',
+                          style: TextStyle(fontSize: 12),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    SupabaseConfig.isConfigured
-                        ? 'Terhubung ke Supabase Auth (HTTPS terenkripsi).'
-                        : 'Mode offline/demo aktif. Untuk sinkronisasi cloud, jalankan build dengan --dart-define SUPABASE_URL & SUPABASE_PUBLISHABLE_KEY.',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.caption,
+                      const Text('•', style: AppTextStyles.caption),
+                      TextButton(
+                        onPressed: () => showHelpFaqSheet(context),
+                        child: const Text(
+                          'Bantuan',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVerificationCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.parentSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.parentBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Icon(
+            Icons.mark_email_read_outlined,
+            size: 40,
+            color: AppColors.brandPrimary,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Verifikasi email Anda',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.screenTitle,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Tautan verifikasi dikirim ke ${_maskEmail(_pendingVerificationEmail!)}. Buka tautan tersebut lalu kembali masuk.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.parentTextSecondary,
+            ),
+          ),
+          if (_infoText != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _infoText!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.success, fontSize: 12),
+            ),
+          ],
+          if (_errorText != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _errorText!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.danger, fontSize: 12),
+            ),
+          ],
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: _isSubmitting
+                ? null
+                : () => setState(() {
+                      _pendingVerificationEmail = null;
+                      _isRegister = false;
+                      _infoText = null;
+                      _errorText = null;
+                    }),
+            child: const Text('Kembali ke halaman masuk'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: _isSubmitting ? null : _resendVerification,
+            child: const Text('Kirim ulang email verifikasi'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAuthFormCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.parentSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.parentBorder),
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(
+                  value: false,
+                  label: Text('Masuk'),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text('Daftar'),
+                ),
+              ],
+              selected: {_isRegister},
+              onSelectionChanged: (selection) {
+                setState(() {
+                  _isRegister = selection.first;
+                  _errorText = null;
+                  _infoText = null;
+                });
+              },
+            ),
+            const SizedBox(height: 20),
+            if (_isRegister) ...[
+              TextFormField(
+                controller: _nameController,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Nama orang tua atau keluarga',
+                  hintText: 'Keluarga Pratama',
+                  prefixIcon: Icon(Icons.person_outline_rounded),
+                ),
+                validator: (val) {
+                  if (!_isRegister) return null;
+                  if (val == null || val.trim().length < 2) {
+                    return 'Masukkan nama minimal 2 karakter';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                hintText: 'orangtua@email.com',
+                prefixIcon: Icon(Icons.email_outlined),
+              ),
+              validator: (val) {
+                if (val == null || !val.contains('@') || !val.contains('.')) {
+                  return 'Masukkan alamat email yang valid';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              textInputAction:
+                  _isRegister ? TextInputAction.next : TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: 'Kata sandi',
+                helperText: _isRegister ? 'Minimal 6 karakter' : null,
+                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                suffixIcon: IconButton(
+                  tooltip: _obscurePassword
+                      ? 'Tampilkan kata sandi'
+                      : 'Sembunyikan kata sandi',
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                ),
+              ),
+              validator: (val) {
+                if (val == null || val.length < 6) {
+                  return 'Kata sandi minimal 6 karakter';
+                }
+                return null;
+              },
+            ),
+            if (!_isRegister) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _isSubmitting ? null : _showForgotPasswordDialog,
+                  child: const Text(
+                    'Lupa kata sandi?',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                ),
+              ),
+            ],
+            if (_isRegister) ...[
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _confirmController,
+                obscureText: _obscurePassword,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'Konfirmasi kata sandi',
+                  prefixIcon: Icon(Icons.verified_user_outlined),
+                ),
+                validator: (val) {
+                  if (!_isRegister) return null;
+                  if (val != _passwordController.text) {
+                    return 'Konfirmasi kata sandi tidak cocok';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Checkbox(
+                    value: _acceptedTerms,
+                    onChanged: (v) =>
+                        setState(() => _acceptedTerms = v ?? false),
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => showPrivacyPolicySheet(context),
+                      child: const Text.rich(
+                        TextSpan(
+                          style: AppTextStyles.caption,
+                          children: [
+                            TextSpan(text: 'Saya menyetujui '),
+                            TextSpan(
+                              text: 'Kebijakan Privasi & Syarat Penggunaan',
+                              style: TextStyle(
+                                color: AppColors.brandPrimary,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (_errorText != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.dangerBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  _errorText!,
+                  style: const TextStyle(
+                    color: AppColors.danger,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+            if (_infoText != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.successBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  _infoText!,
+                  style: const TextStyle(
+                    color: AppColors.success,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _isSubmitting ? null : _submit,
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(_isRegister ? 'Daftar akun' : 'Masuk'),
+            ),
+            if (!kReleaseMode) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _isSubmitting ? null : _enterDemo,
+                icon: const Icon(Icons.play_circle_outline_rounded),
+                label: const Text('Masuk Mode Demo (Tanpa Akun)'),
+              ),
+            ],
+          ],
         ),
       ),
     );

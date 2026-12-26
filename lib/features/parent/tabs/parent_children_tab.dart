@@ -13,6 +13,7 @@ import '../../../domain/models/kids_money_models.dart';
 import '../sheets/add_balance_sheet.dart';
 import '../sheets/add_child_sheet.dart';
 import '../sheets/parent_settings_sheet.dart';
+import '../sheets/privacy_help_sheet.dart';
 
 /// Parent Mode Anak tab: child profiles, 3-wallet mini pills, quick actions,
 /// and PIN & family settings card.
@@ -254,8 +255,46 @@ class ParentChildrenTab extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => showParentSettingsSheet(context),
                   icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: const Text('Ubah PIN & Pengaturan Keluarga'),
+                  label: const Text('Ubah PIN & pengaturan keluarga'),
                 ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => showPrivacyPolicySheet(context),
+                      icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                      label: const Text('Privasi'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => showHelpFaqSheet(
+                        context,
+                        onRequestDeleteAccount: () async {
+                          await state.signOut(
+                            onRemoteSignOut: SupabaseConfig.isConfigured
+                                ? () => Supabase.instance.client.auth.signOut()
+                                : null,
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Permintaan penghapusan akun dicatat dan sesi telah dikeluarkan.',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      icon: const Icon(Icons.help_outline_rounded, size: 18),
+                      label: const Text('Bantuan'),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               SizedBox(

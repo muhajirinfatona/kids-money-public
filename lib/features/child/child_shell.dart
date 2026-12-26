@@ -135,19 +135,19 @@ class _ChildHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Halo, ${child.name}!',
+                          child.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 20,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                             letterSpacing: -0.2,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Ayo kelola uangmu dengan bijak',
+                          'Dompet belajar anak',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,

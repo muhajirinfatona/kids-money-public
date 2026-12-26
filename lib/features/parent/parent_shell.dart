@@ -140,12 +140,12 @@ class _ParentTopHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Keluarga Harmoni',
                       style: AppTextStyles.title,
                     ),
-                    Text(
-                      'Mode Orang Tua • Tenang & Terkendali',
+                    const Text(
+                      'Akun Orang Tua',
                       style: AppTextStyles.caption,
                     ),
                   ],

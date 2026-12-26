@@ -106,25 +106,32 @@ void main() {
   });
 
   group('KidsMoneyApp widget flow', () {
-    testWidgets('shows SplashPage then AuthPage and enters Demo Mode',
+    testWidgets('shows SplashPage, OnboardingPage, AuthPage and Demo Mode',
         (tester) async {
       final state = AppState();
       await state.initialize();
 
-      await tester.pumpWidget(KidsMoneyApp(appState: state));
+      await tester.pumpWidget(
+        KidsMoneyApp(appState: state, showOnboarding: true),
+      );
       expect(find.text('Kids Money'), findsOneWidget);
       expect(
         find.text('Kelola Uang Keluarga\nLebih Mudah & Seru'),
         findsOneWidget,
       );
 
-      // Wait for SplashPage timer (1400ms) + transition
+      // Wait for SplashPage timer (1400ms) + transition to OnboardingPage
       await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Belajar dari uang saku'), findsOneWidget);
+      await tester.tap(find.text('Lewati'));
       await tester.pumpAndSettle();
 
       // AuthPage is shown with Masuk / Daftar & Demo Mode
       expect(find.text('Masuk'), findsWidgets);
       expect(find.text('Daftar'), findsOneWidget);
+      expect(find.text('Lupa kata sandi?'), findsOneWidget);
       expect(find.text('Masuk Mode Demo (Tanpa Akun)'), findsOneWidget);
 
       await tester.tap(find.text('Masuk Mode Demo (Tanpa Akun)'));

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'application/app_state.dart';
 import 'core/config/supabase_config.dart';
@@ -6,9 +7,12 @@ import 'core/theme/app_theme.dart';
 import 'data/repositories/children_repository.dart';
 import 'domain/models/kids_money_models.dart';
 import 'features/auth/auth_page.dart';
+import 'features/auth/onboarding_page.dart';
 import 'features/auth/splash_page.dart';
 import 'features/child/child_shell.dart';
 import 'features/parent/parent_shell.dart';
+
+const _kOnboardingSeenKey = 'kids_money_onboarding_seen_v1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,24 +33,34 @@ Future<void> main() async {
     }
   }
 
+  final prefs = await SharedPreferences.getInstance();
+  final onboardingSeen = prefs.getBool(_kOnboardingSeenKey) ?? false;
+
   final appState = AppState(repository: repository);
   await appState.initialize();
   if (hasActiveSession) {
     appState.enterAuthenticatedSession(demoMode: false);
   }
 
-  runApp(KidsMoneyApp(appState: appState));
+  runApp(
+    KidsMoneyApp(
+      appState: appState,
+      showOnboarding: !hasActiveSession && !onboardingSeen,
+    ),
+  );
 }
 
 class KidsMoneyApp extends StatefulWidget {
   const KidsMoneyApp({
     this.appState,
     this.skipSplash = false,
+    this.showOnboarding = false,
     super.key,
   });
 
   final AppState? appState;
   final bool skipSplash;
+  final bool showOnboarding;
 
   @override
   State<KidsMoneyApp> createState() => _KidsMoneyAppState();
@@ -56,6 +70,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
   late final AppState _state;
   late final bool _ownsState;
   late bool _showSplash;
+  late bool _showOnboarding;
 
   @override
   void initState() {
@@ -63,6 +78,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
     _ownsState = widget.appState == null;
     _state = widget.appState ?? AppState();
     _showSplash = !widget.skipSplash;
+    _showOnboarding = widget.showOnboarding;
     if (!_state.isInitialized && !_state.isLoading) {
       _state.initialize();
     }
@@ -76,6 +92,18 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
     super.dispose();
   }
 
+  Future<void> _completeOnboarding() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_kOnboardingSeenKey, true);
+    } catch (_) {
+      // Abaikan jika penyimpanan lokal belum tersedia (misalnya di test).
+    }
+    if (mounted) {
+      setState(() => _showOnboarding = false);
+    }
+  }
+
   Future<void> _onAuthenticated() async {
     if (SupabaseConfig.isConfigured) {
       final client = Supabase.instance.client;
@@ -84,8 +112,9 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
           repository: SupabaseKidsMoneyRepository(client),
         );
         await remoteState.initialize();
-        // Sync loaded children/settings into current state if needed.
-        if (remoteState.children.isNotEmpty) {
+        if (remoteState.errorMessage != null) {
+          _state.errorMessage = remoteState.errorMessage;
+        } else if (remoteState.children.isNotEmpty) {
           _state.children = remoteState.children;
           _state.balances = remoteState.balances;
           _state.goals = remoteState.goals;
@@ -127,6 +156,17 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
                 }
               },
             );
+          } else if (_state.errorMessage != null && !_state.isInitialized) {
+            home = _StartupErrorPage(
+              key: const ValueKey('startup-error-page'),
+              message: _state.errorMessage!,
+              onRetry: () => _state.initialize(),
+            );
+          } else if (_showOnboarding && !_state.isAuthenticated) {
+            home = OnboardingPage(
+              key: const ValueKey('onboarding-page'),
+              onFinished: _completeOnboarding,
+            );
           } else if (!_state.isAuthenticated) {
             home = AuthPage(
               key: const ValueKey('auth-page'),
@@ -153,6 +193,66 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _StartupErrorPage extends StatelessWidget {
+  const _StartupErrorPage({
+    required this.message,
+    required this.onRetry,
+    super.key,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.parentBg,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.wifi_off_rounded,
+                    size: 48,
+                    color: AppColors.parentTextMuted,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Gagal memuat data keluarga',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.screenTitle,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.parentTextSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: onRetry,
+                      child: const Text('Coba lagi'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -59,7 +59,7 @@ class AppTextStyles {
 
   static const displayHero = TextStyle(
     fontSize: 28,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1.15,
     letterSpacing: -0.5,
     color: AppColors.parentTextPrimary,
@@ -70,7 +70,7 @@ class AppTextStyles {
 
   static const screenTitle = TextStyle(
     fontSize: 20,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1.25,
     letterSpacing: -0.3,
     color: AppColors.parentTextPrimary,
@@ -109,28 +109,28 @@ class AppTextStyles {
 
   static const labelPill = TextStyle(
     fontSize: 11,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500,
     height: 1.2,
     color: AppColors.parentTextSecondary,
   );
 
   static const amountLarge = TextStyle(
     fontSize: 24,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     letterSpacing: -0.5,
     fontFeatures: tabular,
   );
 
   static const amountMedium = TextStyle(
     fontSize: 16,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     letterSpacing: -0.2,
     fontFeatures: tabular,
   );
 
   static const amountSmall = TextStyle(
     fontSize: 13,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     fontFeatures: tabular,
   );
 }

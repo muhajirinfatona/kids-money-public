@@ -426,8 +426,8 @@ class _PrimaryGoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = (goal.progress * 100).round();
     final encouragingText = goal.isCompleted
-        ? 'Yeay! Target impianmu sudah tercapai!'
-        : 'Hebat! Tinggal ${AppFormat.rupiah(goal.remaining)} lagi!';
+        ? 'Target impianmu sudah tercapai'
+        : 'Tinggal ${AppFormat.rupiah(goal.remaining)} lagi untuk mencapai target';
 
     return Container(
       padding: const EdgeInsets.all(16),
