@@ -47,58 +47,6 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
       children: [
-        AppCard(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Aturan',
-                    style: AppTextStyles.title,
-                  ),
-                  TextButton(
-                    onPressed: () => showParentSettingsSheet(context),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(44, 32),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text(
-                      'Ubah rasio',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              const Divider(height: 1),
-              _CompactRuleRow(
-                icon: Icons.pie_chart_outline_rounded,
-                iconBg: AppColors.brandPrimarySoft,
-                iconColor: AppColors.brandPrimary,
-                title: 'Bagi Otomatis',
-                subtitle:
-                    '${settings.spendRatio}% • ${settings.saveRatio}% • ${settings.shareRatio}%',
-                value: settings.autoSplitIncome,
-                onChanged: (val) => state.updateSettings(autoSplitIncome: val),
-              ),
-              const Divider(height: 1),
-              _CompactRuleRow(
-                icon: Icons.verified_user_outlined,
-                iconBg: AppColors.spendBg,
-                iconColor: AppColors.spendFg,
-                title: 'Izin Belanja Anak',
-                value: settings.requireApprovalForSpend,
-                onChanged: (val) =>
-                    state.updateSettings(requireApprovalForSpend: val),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
         Text('Filter Tipe', style: AppTextStyles.caption),
         const SizedBox(height: 8),
         Wrap(
@@ -209,6 +157,58 @@ class _ParentTransactionsTabState extends State<ParentTransactionsTab> {
               ),
             );
           }),
+        if (filtered.isEmpty) const SizedBox(height: 16),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Aturan',
+                    style: AppTextStyles.title,
+                  ),
+                  TextButton(
+                    onPressed: () => showParentSettingsSheet(context),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      'Ubah rasio',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              const Divider(height: 1),
+              _CompactRuleRow(
+                icon: Icons.pie_chart_outline_rounded,
+                iconBg: AppColors.brandPrimarySoft,
+                iconColor: AppColors.brandPrimary,
+                title: 'Bagi Otomatis',
+                subtitle:
+                    '${settings.spendRatio}% • ${settings.saveRatio}% • ${settings.shareRatio}%',
+                value: settings.autoSplitIncome,
+                onChanged: (val) => state.updateSettings(autoSplitIncome: val),
+              ),
+              const Divider(height: 1),
+              _CompactRuleRow(
+                icon: Icons.verified_user_outlined,
+                iconBg: AppColors.spendBg,
+                iconColor: AppColors.spendFg,
+                title: 'Izin Belanja Anak',
+                value: settings.requireApprovalForSpend,
+                onChanged: (val) =>
+                    state.updateSettings(requireApprovalForSpend: val),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
