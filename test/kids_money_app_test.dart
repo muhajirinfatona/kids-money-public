@@ -142,6 +142,11 @@ void main() {
       expect(find.text('Lupa kata sandi?'), findsOneWidget);
       expect(find.text('Masuk Mode Demo (Tanpa Akun)'), findsOneWidget);
 
+      await tester.tap(find.text('Daftar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kode aktivasi keluarga'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Masuk Mode Demo (Tanpa Akun)'));
       await tester.tap(find.text('Masuk Mode Demo (Tanpa Akun)'));
       await tester.pumpAndSettle();
 

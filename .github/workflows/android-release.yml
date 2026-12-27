@@ -83,17 +83,20 @@ jobs:
             --dart-define="SUPABASE_URL=$URL" \
             --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
 
+      - name: Rename APK to KidsMoney.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/KidsMoney.apk
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kids-money-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: KidsMoney-apk
+          path: build/app/outputs/flutter-apk/KidsMoney.apk
 
       - name: Upload AAB Artifact
         if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: kids-money-release-aab
+          name: KidsMoney-aab
           path: build/app/outputs/bundle/release/app-release.aab
 
       - name: Publish Direct APK to GitHub Releases
@@ -101,8 +104,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Kids Money Release APK
+          name: Kids Money
           body: Direct release APK for Kids Money (signed & connected to Supabase).
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: build/app/outputs/flutter-apk/KidsMoney.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

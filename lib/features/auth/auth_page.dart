@@ -23,6 +23,7 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _activationCodeController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -38,6 +39,7 @@ class _AuthPageState extends State<AuthPage> {
   @override
   void dispose() {
     _nameController.dispose();
+    _activationCodeController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
@@ -86,13 +88,35 @@ class _AuthPageState extends State<AuthPage> {
 
       final wasRegister = _isRegister;
       if (_isRegister) {
+        final code = _activationCodeController.text.trim().toUpperCase();
+        final isCodeValid = await Supabase.instance.client.rpc(
+          'check_activation_code',
+          params: {'p_code': code},
+        );
+        if (isCodeValid != true) {
+          if (mounted) {
+            setState(() {
+              _errorText =
+                  'Kode aktivasi tidak valid atau sudah digunakan keluarga lain.';
+            });
+          }
+          return;
+        }
+
         final response = await auth.signUp(
           email: email,
           password: password,
           data: {
             'full_name': _nameController.text.trim(),
+            'activation_code': code,
           },
         );
+        if (response.session != null) {
+          await Supabase.instance.client.rpc(
+            'redeem_activation_code',
+            params: {'p_code': code},
+          );
+        }
         if (response.session == null) {
           if (mounted) {
             setState(() {
@@ -480,6 +504,25 @@ class _AuthPageState extends State<AuthPage> {
             ),
             const SizedBox(height: 16),
             if (_isRegister) ...[
+              TextFormField(
+                controller: _activationCodeController,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Kode aktivasi keluarga',
+                  hintText: 'KM-2026-0001',
+                  helperText: '1 kode hanya berlaku untuk 1 akun keluarga',
+                  prefixIcon: Icon(Icons.vpn_key_outlined),
+                ),
+                validator: (val) {
+                  if (!_isRegister) return null;
+                  if (val == null || val.trim().length < 4) {
+                    return 'Masukkan kode aktivasi dari pembelian Anda';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _nameController,
                 textInputAction: TextInputAction.next,
