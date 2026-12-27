@@ -138,20 +138,23 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    const gmailScriptUrl = Deno.env.get('GMAIL_SCRIPT_URL') ?? '';
     const resendApiKey = Deno.env.get('RESEND_API_KEY') ?? '';
     const fromEmail =
       Deno.env.get('SENDER_EMAIL') ?? 'Kids Money <onboarding@resend.dev>';
 
-    if (!resendApiKey) {
+    if (!gmailScriptUrl && !resendApiKey) {
       return Response.json({
         ok: true,
         code,
         email,
         emailSent: false,
-        warning: 'RESEND_API_KEY belum diatur di Supabase Secrets.',
+        warning:
+          'GMAIL_SCRIPT_URL atau RESEND_API_KEY belum diatur di Supabase Secrets.',
       });
     }
 
+    const subject = 'Kode Aktivasi & Link Download Kids Money Anda';
     const html = `
       <div style="font-family: Inter, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; color: #121718; background: #F3F5F7; border-radius: 16px;">
         <div style="background: #FFFFFF; padding: 24px; border-radius: 16px; border: 1px solid #E7EBEE;">
@@ -176,6 +179,34 @@ Deno.serve(async (req: Request) => {
       </div>
     `;
 
+    if (gmailScriptUrl) {
+      const gmailRes = await fetch(gmailScriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: email, subject, html }),
+      });
+      const gmailText = await gmailRes.text();
+      if (!gmailRes.ok) {
+        return Response.json(
+          {
+            ok: false,
+            code,
+            email,
+            error: 'Gagal mengirim email via Gmail Script',
+            detail: gmailText,
+          },
+          { status: 502 },
+        );
+      }
+      return Response.json({
+        ok: true,
+        code,
+        email,
+        emailSent: true,
+        provider: 'gmail',
+      });
+    }
+
     const mailRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -185,7 +216,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         from: fromEmail,
         to: [email],
-        subject: 'Kode Aktivasi & Link Download Kids Money Anda',
+        subject,
         html,
       }),
     });
