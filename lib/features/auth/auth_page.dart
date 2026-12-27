@@ -277,20 +277,11 @@ class _AuthPageState extends State<AuthPage> {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppColors.brandPrimarySoft,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            'assets/branding/kids_money_logo.png',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                      Image.asset(
+                        'assets/branding/kids_money_logo.png',
+                        width: 44,
+                        height: 44,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(width: 12),
                       const Expanded(
@@ -304,6 +295,16 @@ class _AuthPageState extends State<AuthPage> {
                             ),
                           ],
                         ),
+                      ),
+                      const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _ThemeDot(color: AppColors.spendBar),
+                          SizedBox(width: 5),
+                          _ThemeDot(color: AppColors.saveBar),
+                          SizedBox(width: 5),
+                          _ThemeDot(color: AppColors.shareBar),
+                        ],
                       ),
                     ],
                   ),
@@ -417,35 +418,67 @@ class _AuthPageState extends State<AuthPage> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.parentSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.parentBorder),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.parentTextPrimary.withValues(alpha: 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(
-                  value: false,
-                  label: Text('Masuk'),
-                ),
-                ButtonSegment(
-                  value: true,
-                  label: Text('Daftar'),
-                ),
-              ],
-              selected: {_isRegister},
-              onSelectionChanged: (selection) {
-                setState(() {
-                  _isRegister = selection.first;
-                  _errorText = null;
-                  _infoText = null;
-                });
-              },
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.brandPrimarySoft.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _AuthTabButton(
+                      label: 'Masuk',
+                      selected: !_isRegister,
+                      onTap: () => setState(() {
+                        _isRegister = false;
+                        _errorText = null;
+                        _infoText = null;
+                      }),
+                    ),
+                  ),
+                  Expanded(
+                    child: _AuthTabButton(
+                      label: 'Daftar',
+                      selected: _isRegister,
+                      onTap: () => setState(() {
+                        _isRegister = true;
+                        _errorText = null;
+                        _infoText = null;
+                      }),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
+            Text(
+              _isRegister ? 'Buat akun keluarga' : 'Selamat datang kembali',
+              style: AppTextStyles.sectionTitle,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              _isRegister
+                  ? 'Kelola uang saku dan impian anak dalam satu tempat.'
+                  : 'Masuk untuk memantau dompet dan misi anak.',
+              style: AppTextStyles.caption,
+            ),
+            const SizedBox(height: 16),
             if (_isRegister) ...[
               TextFormField(
                 controller: _nameController,
@@ -634,6 +667,59 @@ class _AuthPageState extends State<AuthPage> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AuthTabButton extends StatelessWidget {
+  const _AuthTabButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.brandPrimary : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: AppTextStyles.body.copyWith(
+            fontWeight: FontWeight.w600,
+            color: selected ? Colors.white : AppColors.brandPrimary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeDot extends StatelessWidget {
+  const _ThemeDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
       ),
     );
   }

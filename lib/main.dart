@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'application/app_state.dart';
 import 'core/config/supabase_config.dart';
@@ -11,8 +10,6 @@ import 'features/auth/onboarding_page.dart';
 import 'features/auth/splash_page.dart';
 import 'features/child/child_shell.dart';
 import 'features/parent/parent_shell.dart';
-
-const _kOnboardingSeenKey = 'kids_money_onboarding_seen_v2';
 
 String _resolveParentName(User? user) {
   final fullName = user?.userMetadata?['full_name']?.toString().trim() ?? '';
@@ -49,9 +46,6 @@ Future<void> main() async {
     }
   }
 
-  final prefs = await SharedPreferences.getInstance();
-  final onboardingSeen = prefs.getBool(_kOnboardingSeenKey) ?? false;
-
   final appState = AppState(repository: repository);
   await appState.initialize();
   if (hasActiveSession) {
@@ -66,7 +60,7 @@ Future<void> main() async {
   runApp(
     KidsMoneyApp(
       appState: appState,
-      showOnboarding: !hasActiveSession && !onboardingSeen,
+      showOnboarding: !hasActiveSession,
     ),
   );
 }
@@ -92,7 +86,6 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
   late final bool _ownsState;
   late bool _showSplash;
   late bool _showOnboarding;
-  bool _sawOnboardingThisSession = false;
 
   @override
   void initState() {
@@ -114,14 +107,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
     super.dispose();
   }
 
-  Future<void> _completeOnboarding() async {
-    _sawOnboardingThisSession = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_kOnboardingSeenKey, true);
-    } catch (_) {
-      // Abaikan jika penyimpanan lokal belum tersedia (misalnya di test).
-    }
+  void _completeOnboarding() {
     if (mounted) {
       setState(() => _showOnboarding = false);
     }
@@ -158,9 +144,6 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
       parentName: resolvedName,
       parentAvatar: resolvedAvatar,
     );
-    if (isNewUser && !_sawOnboardingThisSession && mounted) {
-      setState(() => _showOnboarding = true);
-    }
   }
 
   Future<void> _onDemoLogin() async {
@@ -197,7 +180,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
               message: _state.errorMessage!,
               onRetry: () => _state.initialize(),
             );
-          } else if (_showOnboarding) {
+          } else if (_showOnboarding && !_state.isAuthenticated) {
             home = OnboardingPage(
               key: const ValueKey('onboarding-page'),
               onFinished: _completeOnboarding,
