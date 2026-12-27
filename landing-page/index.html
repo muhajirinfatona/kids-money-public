@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kids Money — Aplikasi Edukasi Keuangan &amp; Uang Saku Anak</title>
+  <meta name="description" content="Ajari anak usia 5-12 tahun mengelola uang saku dengan 3 Dompet Pintar (Jajan, Tabungan, Berbagi), Mode Orang Tua terkunci PIN, dan Misi Berhadiah. Sekali bayar Rp 49.000." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F3F5F7;
+      --surface: #FFFFFF;
+      --border: #E7EBEE;
+      --ink: #121718;
+      --muted: #475569;
+      --subtle: #64748B;
+      --blue: #1073F5;
+      --blue-dark: #0A58CA;
+      --blue-soft: #D5E7FE;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --green: #059669;
+      --green-soft: #D1FAE5;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(18, 23, 24, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 36px; height: 36px; border-radius: 10px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 115, 245, 0.25);
+    }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg); }
+    .btn-lg { padding: 15px 26px; font-size: 15px; border-radius: 14px; }
+
+    /* Hero */
+    .hero { padding: 56px 0 64px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .dot-row { display: inline-flex; gap: 4px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    h1 {
+      font-size: clamp(30px, 4.2vw, 44px);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .lead {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .trust-strip span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Phone Mockup */
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 8px solid var(--ink);
+      border-radius: 36px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 24px 50px rgba(18, 23, 24, 0.14);
+    }
+    .phone-notch {
+      width: 72px;
+      height: 10px;
+      background: var(--ink);
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+    .phone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .phone-user { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .mode-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .balance-box {
+      background: linear-gradient(135deg, #1073F5 0%, #0A58CA 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .balance-label { font-size: 12px; opacity: 0.88; margin-bottom: 4px; }
+    .balance-val { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .wallet-list { display: flex; flex-direction: column; gap: 10px; }
+    .wallet-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .wallet-left { display: flex; align-items: center; gap: 10px; }
+    .wallet-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .wallet-name { font-size: 13px; font-weight: 600; }
+    .wallet-pct { font-size: 11px; color: var(--subtle); }
+    .wallet-amt { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 36px; }
+    .section-head h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .section-head p { color: var(--muted); font-size: 15px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+    .card h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    /* Mode comparison */
+    .mode-card ul {
+      list-style: none;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mode-card li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Steps */
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    /* Pricing */
+    .pricing-box {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 2px solid var(--blue);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 44px rgba(16, 115, 245, 0.12);
+      text-align: center;
+    }
+    .price-strike {
+      font-size: 16px;
+      color: var(--subtle);
+      text-decoration: line-through;
+      margin-right: 8px;
+    }
+    .price-now {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .price-note { font-size: 13px; color: var(--green); font-weight: 600; margin: 6px 0 22px; }
+    .pricing-list {
+      text-align: left;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 26px;
+    }
+    .pricing-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    /* FAQ */
+    .faq-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details.faq {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    details.faq summary {
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq p { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding: 36px 0 44px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img src="kids_money_logo.png" alt="Logo Kids Money" />
+        <span>Kids Money</span>
+      </a>
+      <div class="nav-links">
+        <a href="#fitur">Fitur</a>
+        <a href="#mode">2 Mode</a>
+        <a href="#cara">Cara Mulai</a>
+        <a href="#harga">Harga</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a href="#harga" class="btn btn-primary">Beli — Rp 49.000</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="pill">
+          <span class="dot-row">
+            <span class="dot" style="background:var(--amber)"></span>
+            <span class="dot" style="background:var(--blue)"></span>
+            <span class="dot" style="background:var(--green)"></span>
+          </span>
+          Aplikasi Android • Sekali Bayar Seumur Hidup
+        </div>
+        <h1>Ajari Anak Mengelola Uang Saku Sejak Dini, Tanpa Ribet</h1>
+        <p class="lead">
+          <strong>Kids Money</strong> membantu anak usia 5–12 tahun belajar menabung, membatasi jajan, dan berbagi lewat sistem <strong>3 Dompet Pintar</strong> yang tetap aman di bawah kendali PIN Orang Tua.
+        </p>
+        <div class="hero-actions">
+          <a href="#" data-checkout class="btn btn-primary btn-lg">Dapatkan Sekarang — Rp 49.000</a>
+          <a href="#fitur" class="btn btn-secondary btn-lg">Lihat Fitur</a>
+        </div>
+        <div class="trust-strip">
+          <span>✓ Tanpa biaya bulanan</span>
+          <span>✓ 1 Kode = 1 Keluarga</span>
+          <span>✓ Kode otomatis ke Email</span>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone" aria-label="Tampilan aplikasi Kids Money">
+          <div class="phone-notch"></div>
+          <div class="phone-top">
+            <div class="phone-user">
+              <div class="avatar-circle">A</div>
+              <span>Athar</span>
+            </div>
+            <div class="mode-chip">Mode Anak</div>
+          </div>
+          <div class="balance-box">
+            <div class="balance-label">Total Uang Anak</div>
+            <div class="balance-val">Rp 250.000</div>
+          </div>
+          <div class="wallet-list">
+            <div class="wallet-item">
+              <div class="wallet-left">
+                <div class="wallet-icon" style="background:var(--amber-soft);color:var(--amber)">30%</div>
+                <div>
+                  <div class="wallet-name">Jajan</div>
+                  <div class="wallet-pct">Kebutuhan harian</div>
+                </div>
+              </div>
+              <div class="wallet-amt" style="color:var(--amber)">Rp 50.000</div>
+            </div>
+            <div class="wallet-item">
+              <div class="wallet-left">
+                <div class="wallet-icon" style="background:var(--blue-soft);color:var(--blue)">50%</div>
+                <div>
+                  <div class="wallet-name">Tabungan</div>
+                  <div class="wallet-pct">Target impian anak</div>
+                </div>
+              </div>
+              <div class="wallet-amt" style="color:var(--blue)">Rp 150.000</div>
+            </div>
+            <div class="wallet-item">
+              <div class="wallet-left">
+                <div class="wallet-icon" style="background:var(--green-soft);color:var(--green)">20%</div>
+                <div>
+                  <div class="wallet-name">Berbagi</div>
+                  <div class="wallet-pct">Sedekah &amp; hadiah</div>
+                </div>
+              </div>
+              <div class="wallet-amt" style="color:var(--green)">Rp 50.000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="fitur">
+    <div class="container">
+      <div class="section-head">
+        <h2>Pembagian 3 Dompet Otomatis</h2>
+        <p>Setiap uang saku atau hadiah yang masuk otomatis terbagi rapi sesuai rasio yang Anda tentukan.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-badge" style="background:var(--amber-soft);color:var(--amber);font-weight:700">30%</div>
+          <h3>Dompet Jajan</h3>
+          <p>Melatih anak mengatur pengeluaran harian dan belajar memilih antara kebutuhan dan keinginan.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge" style="background:var(--blue-soft);color:var(--blue);font-weight:700">50%</div>
+          <h3>Dompet Tabungan</h3>
+          <p>Anak punya target impian nyata (sepeda, mainan, buku) lengkap dengan progres visual yang memotivasi.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge" style="background:var(--green-soft);color:var(--green);font-weight:700">20%</div>
+          <h3>Dompet Berbagi</h3>
+          <p>Menumbuhkan kebiasaan empati, sedekah, dan berbagi kepada sesama sejak usia dini.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mode">
+    <div class="container">
+      <div class="section-head">
+        <h2>2 Mode dalam 1 Aplikasi</h2>
+        <p>Anak bebas belajar secara interaktif tanpa risiko mengubah saldo atau aturan keuangan keluarga.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card mode-card">
+          <div class="pill" style="margin-bottom:12px">Dilindungi PIN</div>
+          <h3>Mode Orang Tua</h3>
+          <p>Kendali penuh untuk memantau dan membimbing kebiasaan finansial anak.</p>
+          <ul>
+            <li><span class="check" style="background:var(--blue-soft);color:var(--blue)">✓</span><span>Atur rasio Bagi Otomatis &amp; persetujuan belanja anak.</span></li>
+            <li><span class="check" style="background:var(--blue-soft);color:var(--blue)">✓</span><span>Buat Misi &amp; Hadiah (hadiah cair setelah Anda setujui).</span></li>
+            <li><span class="check" style="background:var(--blue-soft);color:var(--blue)">✓</span><span>Pantau mutasi dan laporan distribusi dompet per anak.</span></li>
+          </ul>
+        </div>
+        <div class="card mode-card">
+          <div class="pill" style="background:var(--green-soft);color:var(--green);margin-bottom:12px">Ramah &amp; Edukatif</div>
+          <h3>Mode Anak</h3>
+          <p>Tampilan bersih dan menyenangkan agar anak semangat menabung.</p>
+          <ul>
+            <li><span class="check" style="background:var(--green-soft);color:var(--green)">✓</span><span>Lihat saldo 3 dompet dan isi tabungan impian sendiri.</span></li>
+            <li><span class="check" style="background:var(--green-soft);color:var(--green)">✓</span><span>Selesaikan misi harian untuk mendapatkan hadiah.</span></li>
+            <li><span class="check" style="background:var(--green-soft);color:var(--green)">✓</span><span>Kalkulator <strong>"Boleh Beli?"</strong> &amp; Teman AI sebelum jajan.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cara">
+    <div class="container">
+      <div class="section-head">
+        <h2>Mulai dalam 3 Langkah Mudah</h2>
+        <p>Langsung aktif di HP Android Anda dalam hitungan menit setelah pembayaran.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Checkout di Lynk.id</h3>
+          <p>Bayar mudah dengan QRIS, Virtual Account, atau E-Wallet. Tanpa langganan bulanan.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Terima APK &amp; Kode Aktivasi</h3>
+          <p>Unduh <strong>KidsMoney.apk</strong> dan cek email Anda untuk mengambil 1 Kode Aktivasi Keluarga unik.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Daftar &amp; Mulai Pakai</h3>
+          <p>Buka aplikasi, pilih <strong>Daftar</strong>, masukkan Kode Aktivasi, lalu tambahkan profil anak Anda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="harga">
+    <div class="container">
+      <div class="pricing-box">
+        <div class="pill">Penawaran Launching</div>
+        <div>
+          <span class="price-strike">Rp 99.000</span>
+          <span class="price-now">Rp 49.000</span>
+        </div>
+        <div class="price-note">Sekali bayar seumur hidup • 1 Kode Aktivasi = 1 Keluarga</div>
+        <ul class="pricing-list">
+          <li><span class="check" style="background:var(--green-soft);color:var(--green)">✓</span><span>Aplikasi Android resmi (<strong>KidsMoney.apk</strong>)</span></li>
+          <li><span class="check" style="background:var(--green-soft);color:var(--green)">✓</span><span>1 Kode Aktivasi Keluarga dikirim otomatis ke Email</span></li>
+          <li><span class="check" style="background:var(--green-soft);color:var(--green)">✓</span><span>Bisa dipakai untuk banyak profil anak dalam 1 keluarga</span></li>
+          <li><span class="check" style="background:var(--green-soft);color:var(--green)">✓</span><span>Sinkronisasi cloud aman dengan akun orang tua</span></li>
+        </ul>
+        <a href="#" data-checkout class="btn btn-primary btn-lg" style="width:100%">Beli Sekarang via Lynk.id</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <div class="section-head">
+        <h2>Pertanyaan Umum (FAQ)</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>Apakah ada biaya langganan bulanan? <span>+</span></summary>
+          <p>Tidak ada. Anda cukup membayar 1 kali untuk mendapatkan 1 Kode Aktivasi Keluarga yang berlaku selamanya.</p>
+        </details>
+        <details class="faq">
+          <summary>Bagaimana cara anak mengakses Mode Anak? <span>+</span></summary>
+          <p>Dari Mode Orang Tua, cukup tekan tombol "Mode Anak". Untuk kembali ke Mode Orang Tua, sistem akan meminta PIN Orang Tua sehingga anak tidak bisa mengubah saldo atau aturan.</p>
+        </details>
+        <details class="faq">
+          <summary>Bagaimana jika nanti ganti HP Android? <span>+</span></summary>
+          <p>Cukup unduh ulang KidsMoney.apk dan login menggunakan email serta kata sandi keluarga yang sudah terdaftar — semua data tersimpan aman di cloud.</p>
+        </details>
+        <details class="faq">
+          <summary>Apakah aplikasinya aman dipasang di Android? <span>+</span></summary>
+          <p>Ya, APK ditandatangani resmi dan hanya menggunakan izin akses internet standar untuk sinkronisasi akun keluarga.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p><strong>Kids Money</strong> — Edukasi Finansial Keluarga Indonesia</p>
+    </div>
+  </footer>
+
+  <script>
+    // Ganti URL di bawah ini dengan link produk Lynk.id Anda setelah produk dipublish:
+    const LYNK_CHECKOUT_URL = "https://lynk.id/profitlab54/vo1ve3j06ooz/checkout";
+    document.querySelectorAll("[data-checkout]").forEach((el) => {
+      el.setAttribute("href", LYNK_CHECKOUT_URL);
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener");
+    });
+  </script>
+</body>
+</html>
