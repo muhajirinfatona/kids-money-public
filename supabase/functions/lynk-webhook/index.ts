@@ -14,6 +14,7 @@ function generateActivationCode(): string {
 
 function extractCustomerInfo(payload: Record<string, unknown>): {
   email: string | null;
+  phone: string | null;
   name: string;
   refId: string | null;
   event: string;
@@ -33,6 +34,14 @@ function extractCustomerInfo(payload: Record<string, unknown>): {
     payload.email ??
     null;
 
+  const rawPhone =
+    customer.phone ??
+    customer.whatsapp ??
+    msgData.customer_phone ??
+    data.phone ??
+    payload.phone ??
+    null;
+
   const rawName =
     customer.name ??
     msgData.customer_name ??
@@ -50,10 +59,16 @@ function extractCustomerInfo(payload: Record<string, unknown>): {
 
   const event = String(payload.event ?? data.event ?? 'payment.received');
 
+  const cleanPhone =
+    typeof rawPhone === 'string'
+      ? rawPhone.replace(/[^\d+]/g, '').trim()
+      : '';
+
   return {
     email: typeof rawEmail === 'string' && rawEmail.includes('@')
       ? rawEmail.trim().toLowerCase()
       : null,
+    phone: cleanPhone.length >= 8 ? cleanPhone : null,
     name: typeof rawName === 'string' && rawName.trim().length > 0
       ? rawName.trim()
       : 'Orang Tua',
@@ -72,7 +87,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const payload = (await req.json()) as Record<string, unknown>;
-    const { email, name, refId, event } = extractCustomerInfo(payload);
+    const { email, phone, name, refId, event } = extractCustomerInfo(payload);
 
     // Abaikan event non-pembayaran jika Lynk.id mengirim status lain.
     const status = String(
@@ -179,6 +194,42 @@ Deno.serve(async (req: Request) => {
       </div>
     `;
 
+    const fonnteToken = Deno.env.get('FONNTE_TOKEN') ?? '';
+    let whatsappSent = false;
+    let whatsappError: string | null = null;
+
+    const sendWhatsApp = async () => {
+      if (!fonnteToken || !phone) return;
+      try {
+        const waMsg =
+          `Halo *${name}*, terima kasih telah membeli aplikasi *Kids Money*!\n\n` +
+          `*Kode Aktivasi Keluarga Anda:*\n*${code}*\n_(1 kode berlaku untuk 1 akun keluarga)_\n\n` +
+          `*Cara Mulai:*\n` +
+          `1. Download & install *KidsMoney.apk*:\n${APK_DOWNLOAD_URL}\n` +
+          `2. Buka aplikasi lalu pilih tab *Daftar*.\n` +
+          `3. Masukkan kode aktivasi di atas bersama email & kata sandi Anda.`;
+        const waRes = await fetch('https://api.fonnte.com/send', {
+          method: 'POST',
+          headers: {
+            Authorization: fonnteToken,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            target: phone,
+            countryCode: '62',
+            message: waMsg,
+          }),
+        });
+        if (waRes.ok) {
+          whatsappSent = true;
+        } else {
+          whatsappError = await waRes.text();
+        }
+      } catch (e) {
+        whatsappError = e instanceof Error ? e.message : String(e);
+      }
+    };
+
     if (gmailScriptUrl) {
       const gmailRes = await fetch(gmailScriptUrl, {
         method: 'POST',
@@ -186,12 +237,14 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ to: email, subject, html }),
       });
       const gmailText = await gmailRes.text();
+      await sendWhatsApp();
       if (!gmailRes.ok) {
         return Response.json(
           {
             ok: false,
             code,
             email,
+            whatsappSent,
             error: 'Gagal mengirim email via Gmail Script',
             detail: gmailText,
           },
@@ -204,6 +257,8 @@ Deno.serve(async (req: Request) => {
         email,
         emailSent: true,
         provider: 'gmail',
+        whatsappSent,
+        ...(whatsappError ? { whatsappError } : {}),
       });
     }
 
@@ -222,9 +277,10 @@ Deno.serve(async (req: Request) => {
     });
 
     const mailBody = await mailRes.json();
+    await sendWhatsApp();
     if (!mailRes.ok) {
       return Response.json(
-        { ok: false, code, email, error: 'Gagal mengirim email', detail: mailBody },
+        { ok: false, code, email, whatsappSent, error: 'Gagal mengirim email', detail: mailBody },
         { status: 502 },
       );
     }
@@ -234,7 +290,9 @@ Deno.serve(async (req: Request) => {
       code,
       email,
       emailSent: true,
+      whatsappSent,
       messageId: mailBody.id ?? null,
+      ...(whatsappError ? { whatsappError } : {}),
     });
   } catch (err) {
     return Response.json(
