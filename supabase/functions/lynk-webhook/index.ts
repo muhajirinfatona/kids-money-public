@@ -3,6 +3,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const APK_DOWNLOAD_URL =
   'https://github.com/muhajirinfatona/kids-money-public/releases/download/latest/KidsMoney.apk';
 
+const DEFAULT_PARENT_PIN = '1234';
+
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function generateActivationCode(): string {
@@ -177,15 +179,21 @@ Deno.serve(async (req: Request) => {
           <p style="margin: 0 0 16px; color: #475569; font-size: 14px; line-height: 1.5;">
             Halo <strong>${name}</strong>, terima kasih telah membeli aplikasi <strong>Kids Money</strong>. Berikut Kode Aktivasi Keluarga Anda (1 kode berlaku untuk 1 akun keluarga):
           </p>
-          <div style="background: #D5E7FE; border: 1px solid #93C5FD; border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 20px;">
+          <div style="background: #D5E7FE; border: 1px solid #93C5FD; border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 12px;">
             <div style="font-size: 12px; color: #1073F5; font-weight: 600; margin-bottom: 4px;">KODE AKTIVASI KELUARGA</div>
             <div style="font-size: 24px; font-weight: 700; letter-spacing: 2px; color: #121718;">${code}</div>
+          </div>
+          <div style="background: #F3F5F7; border: 1px solid #E7EBEE; border-radius: 12px; padding: 12px 16px; text-align: center; margin-bottom: 20px;">
+            <div style="font-size: 12px; color: #475569; font-weight: 600; margin-bottom: 4px;">PIN MODE ORANG TUA (DEFAULT)</div>
+            <div style="font-size: 20px; font-weight: 700; letter-spacing: 4px; color: #121718;">${DEFAULT_PARENT_PIN}</div>
+            <div style="font-size: 11px; color: #64748B; margin-top: 4px;">Dapat diubah nanti melalui menu Profil di dalam aplikasi</div>
           </div>
           <p style="margin: 0 0 12px; font-size: 14px; font-weight: 600;">Langkah Mulai:</p>
           <ol style="margin: 0 0 20px; padding-left: 18px; color: #475569; font-size: 14px; line-height: 1.6;">
             <li>Unduh & pasang file <strong>KidsMoney.apk</strong> melalui tombol di bawah.</li>
             <li>Buka aplikasi lalu pilih tab <strong>Daftar</strong>.</li>
             <li>Masukkan <strong>Kode Aktivasi</strong> di atas bersama email & kata sandi Anda.</li>
+            <li>Gunakan <strong>PIN ${DEFAULT_PARENT_PIN}</strong> untuk masuk ke <strong>Mode Orang Tua</strong>.</li>
           </ol>
           <a href="${APK_DOWNLOAD_URL}" style="display: block; text-align: center; background: #1073F5; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 14px 20px; border-radius: 12px; font-size: 14px;">
             Download KidsMoney.apk
@@ -204,10 +212,12 @@ Deno.serve(async (req: Request) => {
         const waMsg =
           `Halo *${name}*, terima kasih telah membeli aplikasi *Kids Money*!\n\n` +
           `*Kode Aktivasi Keluarga Anda:*\n*${code}*\n_(1 kode berlaku untuk 1 akun keluarga)_\n\n` +
+          `*PIN Mode Orang Tua (Default):*\n*${DEFAULT_PARENT_PIN}*\n_(Bisa diubah di menu Profil)_\n\n` +
           `*Cara Mulai:*\n` +
           `1. Download & install *KidsMoney.apk*:\n${APK_DOWNLOAD_URL}\n` +
           `2. Buka aplikasi lalu pilih tab *Daftar*.\n` +
-          `3. Masukkan kode aktivasi di atas bersama email & kata sandi Anda.`;
+          `3. Masukkan kode aktivasi di atas bersama email & kata sandi Anda.\n` +
+          `4. Gunakan PIN *${DEFAULT_PARENT_PIN}* untuk masuk ke Mode Orang Tua.`;
         const waRes = await fetch('https://api.fonnte.com/send', {
           method: 'POST',
           headers: {
