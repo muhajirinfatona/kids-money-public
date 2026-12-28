@@ -122,21 +122,7 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
       if (user != null) {
         resolvedName = _resolveParentName(user);
         resolvedAvatar = _resolveParentAvatar(user);
-        final remoteState = AppState(
-          repository: SupabaseKidsMoneyRepository(client),
-        );
-        await remoteState.initialize();
-        if (remoteState.errorMessage != null) {
-          _state.errorMessage = remoteState.errorMessage;
-        } else if (remoteState.children.isNotEmpty) {
-          _state.children = remoteState.children;
-          _state.balances = remoteState.balances;
-          _state.goals = remoteState.goals;
-          _state.transactions = remoteState.transactions;
-          _state.tasks = remoteState.tasks;
-          _state.projects = remoteState.projects;
-          _state.selectedChildId = remoteState.selectedChildId;
-        }
+        await _state.switchRepository(SupabaseKidsMoneyRepository(client));
       }
     }
     _state.enterAuthenticatedSession(

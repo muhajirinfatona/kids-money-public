@@ -7,6 +7,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../domain/models/kids_money_models.dart';
 import '../sheets/add_balance_sheet.dart';
+import '../sheets/add_child_sheet.dart';
 import '../sheets/create_goal_sheet.dart';
 import '../sheets/create_mission_sheet.dart';
 import '../widgets/transaction_tile.dart';
@@ -40,6 +41,24 @@ class _ParentDashboardTabState extends State<ParentDashboardTab> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    if (state.children.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(16, 28, 16, 28),
+        children: [
+          EmptyState(
+            icon: Icons.child_care_rounded,
+            iconColor: AppColors.brandPrimary,
+            iconBgColor: AppColors.brandPrimarySoft,
+            title: 'Belum Ada Profil Anak',
+            subtitle:
+                'Tambahkan profil anak pertama Anda untuk mulai membagi uang saku ke 3 dompet pintar.',
+            actionLabel: '+ Tambah Anak Pertama',
+            onAction: () => showAddChildSheet(context),
+          ),
+        ],
+      );
+    }
+
     final pendingCount = state.totalWaitingApprovalCount;
     final child = state.selectedChild;
     final displayedBalance =

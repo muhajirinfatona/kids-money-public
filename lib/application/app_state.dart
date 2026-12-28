@@ -8,7 +8,7 @@ class AppState extends ChangeNotifier {
   AppState({KidsMoneyRepository? repository})
       : _repository = repository ?? LocalKidsMoneyRepository();
 
-  final KidsMoneyRepository _repository;
+  KidsMoneyRepository _repository;
 
   UserMode mode = UserMode.parent;
   int parentTab = 0;
@@ -32,6 +32,12 @@ class AppState extends ChangeNotifier {
   List<AchievementBadge> badges = [];
   ParentSettings settings = const ParentSettings();
 
+  /// Switches the backing repository (e.g. from local to Supabase after login) and reloads.
+  Future<void> switchRepository(KidsMoneyRepository repository) async {
+    _repository = repository;
+    await initialize();
+  }
+
   /// Loads initial data from the configured repository.
   Future<void> initialize() async {
     isLoading = true;
@@ -49,8 +55,9 @@ class AppState extends ChangeNotifier {
       badges = List<AchievementBadge>.from(snapshot.badges);
       settings = snapshot.settings;
 
-      if (children.isNotEmpty &&
-          !children.any((c) => c.id == selectedChildId)) {
+      if (children.isEmpty) {
+        selectedChildId = '';
+      } else if (!children.any((c) => c.id == selectedChildId)) {
         selectedChildId = children.first.id;
       }
       isInitialized = true;
@@ -65,10 +72,10 @@ class AppState extends ChangeNotifier {
   ChildProfile get selectedChild {
     if (children.isEmpty) {
       return const ChildProfile(
-        id: 'c_001',
-        name: 'Raka',
-        age: '8-10',
-        avatar: '🧑🏻',
+        id: '',
+        name: 'Anak',
+        age: '5-12',
+        avatar: 'neutral',
       );
     }
     return children.firstWhere(
