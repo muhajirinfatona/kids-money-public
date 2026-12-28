@@ -132,13 +132,6 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
     );
   }
 
-  Future<void> _onDemoLogin() async {
-    if (!_state.isInitialized) {
-      await _state.initialize();
-    }
-    _state.enterAuthenticatedSession(demoMode: true);
-  }
-
   @override
   Widget build(BuildContext context) {
     return AppScope(
@@ -175,7 +168,6 @@ class _KidsMoneyAppState extends State<KidsMoneyApp> {
             home = AuthPage(
               key: const ValueKey('auth-page'),
               onAuthenticated: _onAuthenticated,
-              onDemoLogin: _onDemoLogin,
             );
           } else {
             home = isParent

@@ -169,7 +169,13 @@ class _ParentTopHeader extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: InkWell(
-                      onTap: () => state.selectChild(child.id),
+                      onTap: () {
+                        if (selected) {
+                          showAddChildSheet(context, initialChild: child);
+                        } else {
+                          state.selectChild(child.id);
+                        }
+                      },
                       borderRadius: BorderRadius.circular(999),
                       child: Container(
                         height: 40,
@@ -208,6 +214,14 @@ class _ParentTopHeader extends StatelessWidget {
                                     : AppColors.parentTextPrimary,
                               ),
                             ),
+                            if (selected) ...[
+                              const SizedBox(width: 6),
+                              const Icon(
+                                Icons.edit_outlined,
+                                size: 14,
+                                color: Colors.white,
+                              ),
+                            ],
                           ],
                         ),
                       ),

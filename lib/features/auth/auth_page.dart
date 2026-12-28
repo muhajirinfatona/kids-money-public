@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/supabase_config.dart';
@@ -9,12 +8,10 @@ import '../parent/sheets/privacy_help_sheet.dart';
 class AuthPage extends StatefulWidget {
   const AuthPage({
     required this.onAuthenticated,
-    required this.onDemoLogin,
     super.key,
   });
 
   final Future<void> Function({bool isNewUser}) onAuthenticated;
-  final Future<void> Function() onDemoLogin;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -269,21 +266,6 @@ class _AuthPageState extends State<AuthPage> {
       ),
     );
     resetCtrl.dispose();
-  }
-
-  Future<void> _enterDemo() async {
-    setState(() {
-      _errorText = null;
-      _infoText = null;
-      _isSubmitting = true;
-    });
-    try {
-      await widget.onDemoLogin();
-    } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
-    }
   }
 
   @override
@@ -700,14 +682,6 @@ class _AuthPageState extends State<AuthPage> {
                     )
                   : Text(_isRegister ? 'Daftar akun' : 'Masuk'),
             ),
-            if (!kReleaseMode) ...[
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: _isSubmitting ? null : _enterDemo,
-                icon: const Icon(Icons.play_circle_outline_rounded),
-                label: const Text('Masuk Mode Demo (Tanpa Akun)'),
-              ),
-            ],
           ],
         ),
       ),

@@ -55,14 +55,28 @@ void main() {
       await state.initialize();
     });
 
-    test('loads seeded children and wallets', () {
-      expect(state.children.length, 3);
-      expect(state.selectedChild.name, 'Raka');
-      expect(state.selectedBalance.total, 250000);
+    test('starts empty without dummy data and supports addChild and updateChild',
+        () async {
+      expect(state.children, isEmpty);
+
+      await state.addChild(name: 'Athar', age: '8-10', avatar: 'blue');
+      expect(state.children.length, 1);
+      expect(state.selectedChild.name, 'Athar');
+
+      await state.updateChild(
+        childId: state.selectedChild.id,
+        name: 'Athar Baru',
+        age: '11-13',
+        avatar: 'green',
+      );
+      expect(state.selectedChild.name, 'Athar Baru');
+      expect(state.selectedChild.age, '11-13');
+      expect(state.selectedChild.avatar, 'green');
     });
 
     test('addMoney and spendMoney update balance and guard insufficient funds',
         () async {
+      await state.addChild(name: 'Athar', age: '8-10', avatar: 'blue');
       final initialSpend = state.selectedBalance.spend;
       await state.addMoney(
         amount: 20000,
@@ -88,6 +102,7 @@ void main() {
     });
 
     test('mission claim and parent approval credits reward', () async {
+      await state.addChild(name: 'Athar', age: '8-10', avatar: 'blue');
       await state.addMission(
         title: 'Cuci piring',
         reward: 15000,
@@ -114,7 +129,7 @@ void main() {
   });
 
   group('KidsMoneyApp widget flow', () {
-    testWidgets('shows SplashPage, OnboardingPage, AuthPage and Demo Mode',
+    testWidgets('shows SplashPage, OnboardingPage, and AuthPage without Demo Mode',
         (tester) async {
       final state = AppState();
       await state.initialize();
@@ -136,35 +151,15 @@ void main() {
       await tester.tap(find.text('Lewati'));
       await tester.pumpAndSettle();
 
-      // AuthPage is shown with Masuk / Daftar & Demo Mode
+      // AuthPage is shown with Masuk / Daftar and without Demo Mode
       expect(find.text('Masuk'), findsWidgets);
       expect(find.text('Daftar'), findsOneWidget);
       expect(find.text('Lupa kata sandi?'), findsOneWidget);
-      expect(find.text('Masuk Mode Demo (Tanpa Akun)'), findsOneWidget);
+      expect(find.text('Masuk Mode Demo (Tanpa Akun)'), findsNothing);
 
       await tester.tap(find.text('Daftar'));
       await tester.pumpAndSettle();
       expect(find.text('Kode aktivasi keluarga'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('Masuk Mode Demo (Tanpa Akun)'));
-      await tester.tap(find.text('Masuk Mode Demo (Tanpa Akun)'));
-      await tester.pumpAndSettle();
-
-      // Parent Mode bottom navigation tabs
-      expect(find.text('Beranda'), findsOneWidget);
-      expect(find.text('Mutasi'), findsOneWidget);
-      expect(find.text('Misi'), findsOneWidget);
-      expect(find.text('Laporan'), findsOneWidget);
-      expect(find.text('Profil'), findsOneWidget);
-
-      // Switch to Child Mode
-      await tester.tap(find.text('Mode Anak'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Dompetku'), findsWidgets);
-      expect(find.text('Impianku'), findsOneWidget);
-      expect(find.text('Misiku'), findsOneWidget);
-      expect(find.text('Teman AI'), findsOneWidget);
     });
   });
 }

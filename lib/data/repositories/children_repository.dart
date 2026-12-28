@@ -70,6 +70,13 @@ abstract class KidsMoneyRepository {
     required String avatar,
   });
 
+  Future<void> updateChild({
+    required String childId,
+    required String name,
+    required String age,
+    required String avatar,
+  });
+
   Future<void> saveBalance(String childId, WalletBalance balance);
   Future<void> addTransaction(MoneyTransaction transaction);
   Future<void> saveGoal(SavingsGoal goal);
@@ -78,263 +85,16 @@ abstract class KidsMoneyRepository {
   Future<void> saveSettings(ParentSettings settings);
 }
 
-/// In-memory demo repository with realistic Indonesian seed data.
+/// In-memory repository starting empty (no dummy data).
 class LocalKidsMoneyRepository implements KidsMoneyRepository {
   LocalKidsMoneyRepository() {
-    final now = DateTime.now();
-
-    _children = [
-      const ChildProfile(id: 'c_001', name: 'Raka', age: '8-10', avatar: 'cat'),
-      const ChildProfile(id: 'c_002', name: 'Alya', age: '5-7', avatar: 'duck'),
-      const ChildProfile(id: 'c_003', name: 'Dimas', age: '11-12', avatar: 'fox'),
-    ];
-
-    _balances = {
-      'c_001': const WalletBalance(spend: 50000, save: 150000, share: 50000),
-      'c_002': const WalletBalance(spend: 70000, save: 120000, share: 30000),
-      'c_003': const WalletBalance(spend: 35000, save: 210000, share: 45000),
-    };
-
-    _goals = [
-      SavingsGoal(
-        id: 'g_001',
-        childId: 'c_001',
-        title: 'Sepeda Baru Polygon',
-        current: 450000,
-        target: 1000000,
-        icon: '🚲',
-        createdAt: now.subtract(const Duration(days: 20)),
-      ),
-      SavingsGoal(
-        id: 'g_002',
-        childId: 'c_001',
-        title: 'Buku Komik Sains',
-        current: 45000,
-        target: 75000,
-        icon: '📚',
-        createdAt: now.subtract(const Duration(days: 7)),
-      ),
-      SavingsGoal(
-        id: 'g_003',
-        childId: 'c_002',
-        title: 'Boneka Kelinci',
-        current: 120000,
-        target: 200000,
-        icon: '🐰',
-        createdAt: now.subtract(const Duration(days: 14)),
-      ),
-      SavingsGoal(
-        id: 'g_004',
-        childId: 'c_003',
-        title: 'Headset Belajar',
-        current: 210000,
-        target: 350000,
-        icon: '🎧',
-        createdAt: now.subtract(const Duration(days: 18)),
-      ),
-    ];
-
-    _transactions = [
-      MoneyTransaction(
-        id: 'tx_001',
-        childId: 'c_001',
-        description: 'Uang saku mingguan (bagi otomatis)',
-        amount: 50000,
-        type: TransactionType.income,
-        wallet: WalletType.save,
-        createdAt: now.subtract(const Duration(hours: 3)),
-        note: 'Masuk ke Jajan, Tabungan, dan Berbagi',
-      ),
-      MoneyTransaction(
-        id: 'tx_002',
-        childId: 'c_001',
-        description: 'Beli es krim cokelat',
-        amount: 12000,
-        type: TransactionType.expense,
-        wallet: WalletType.spend,
-        createdAt: now.subtract(const Duration(days: 1, hours: 2)),
-      ),
-      MoneyTransaction(
-        id: 'tx_003',
-        childId: 'c_001',
-        description: 'Hadiah misi: Merapikan kamar',
-        amount: 15000,
-        type: TransactionType.income,
-        wallet: WalletType.save,
-        createdAt: now.subtract(const Duration(days: 2)),
-      ),
-      MoneyTransaction(
-        id: 'tx_004',
-        childId: 'c_001',
-        description: 'Sedekah kotak masjid',
-        amount: 10000,
-        type: TransactionType.expense,
-        wallet: WalletType.share,
-        createdAt: now.subtract(const Duration(days: 3)),
-      ),
-      MoneyTransaction(
-        id: 'tx_005',
-        childId: 'c_002',
-        description: 'Uang saku mingguan',
-        amount: 40000,
-        type: TransactionType.income,
-        wallet: WalletType.spend,
-        createdAt: now.subtract(const Duration(days: 1)),
-      ),
-      MoneyTransaction(
-        id: 'tx_006',
-        childId: 'c_002',
-        description: 'Menabung dari hadiah ulang tahun',
-        amount: 50000,
-        type: TransactionType.income,
-        wallet: WalletType.save,
-        createdAt: now.subtract(const Duration(days: 4)),
-      ),
-      MoneyTransaction(
-        id: 'tx_007',
-        childId: 'c_003',
-        description: 'Bonus bantu cuci mobil',
-        amount: 25000,
-        type: TransactionType.income,
-        wallet: WalletType.save,
-        createdAt: now.subtract(const Duration(days: 1, hours: 5)),
-      ),
-    ];
-
-    _tasks = [
-      MoneyTask(
-        id: 't_001',
-        childId: 'c_001',
-        title: 'Merapikan meja belajar',
-        description: 'Susun buku pelajaran dan bersihkan alat tulis setelah belajar.',
-        reward: 15000,
-        targetWallet: WalletType.save,
-        status: TaskStatus.waitingApproval,
-        createdAt: now.subtract(const Duration(days: 1)),
-        submittedAt: now.subtract(const Duration(hours: 2)),
-      ),
-      MoneyTask(
-        id: 't_002',
-        childId: 'c_001',
-        title: 'Membaca buku 20 menit',
-        description: 'Baca buku cerita atau pengetahuan sebelum tidur.',
-        reward: 10000,
-        targetWallet: WalletType.spend,
-        status: TaskStatus.active,
-        createdAt: now.subtract(const Duration(hours: 10)),
-      ),
-      MoneyTask(
-        id: 't_003',
-        childId: 'c_001',
-        title: 'Membantu menyiram tanaman',
-        description: 'Siram semua pot di teras depan pada pagi hari.',
-        reward: 10000,
-        targetWallet: WalletType.share,
-        status: TaskStatus.completed,
-        createdAt: now.subtract(const Duration(days: 4)),
-        submittedAt: now.subtract(const Duration(days: 3)),
-        reviewedAt: now.subtract(const Duration(days: 3)),
-        reviewNote: 'Mantap Raka, tanaman terlihat segar!',
-      ),
-      MoneyTask(
-        id: 't_004',
-        childId: 'c_002',
-        title: 'Membereskan mainan setelah bermain',
-        description: 'Masukkan semua balok dan boneka ke kotak mainan.',
-        reward: 10000,
-        targetWallet: WalletType.save,
-        status: TaskStatus.waitingApproval,
-        createdAt: now.subtract(const Duration(days: 1)),
-        submittedAt: now.subtract(const Duration(hours: 4)),
-      ),
-      MoneyTask(
-        id: 't_005',
-        childId: 'c_003',
-        title: 'Membuang sampah terpilah',
-        description: 'Pisahkan sampah organik dan plastik sebelum dijemput petugas.',
-        reward: 20000,
-        targetWallet: WalletType.save,
-        status: TaskStatus.active,
-        createdAt: now.subtract(const Duration(hours: 8)),
-      ),
-    ];
-
-    _projects = [
-      EarningProject(
-        id: 'p_001',
-        childId: 'c_001',
-        title: 'Jualan Kartu Ucapan Buatan Sendiri',
-        description: 'Membuat kartu ucapan gambar tangan untuk dijual ke tante & om.',
-        targetEarning: 100000,
-        earned: 45000,
-        status: EarningProjectStatus.inProgress,
-        createdAt: now.subtract(const Duration(days: 10)),
-      ),
-      EarningProject(
-        id: 'p_002',
-        childId: 'c_001',
-        title: 'Cuci Sepeda & Motor Ayah',
-        description: 'Membantu mencuci kendaraan keluarga setiap akhir pekan.',
-        targetEarning: 60000,
-        earned: 20000,
-        status: EarningProjectStatus.inProgress,
-        createdAt: now.subtract(const Duration(days: 5)),
-      ),
-      EarningProject(
-        id: 'p_003',
-        childId: 'c_002',
-        title: 'Membuat Gelang Manik-Manik',
-        description: 'Merangkai gelang warna-warni untuk hadiah teman.',
-        targetEarning: 50000,
-        earned: 0,
-        status: EarningProjectStatus.idea,
-        createdAt: now.subtract(const Duration(days: 3)),
-      ),
-      EarningProject(
-        id: 'p_004',
-        childId: 'c_003',
-        title: 'Jualan Es Lilin Buah',
-        description: 'Membuat es lilin mangga & stroberi bersama Ibu di akhir pekan.',
-        targetEarning: 150000,
-        earned: 90000,
-        status: EarningProjectStatus.inProgress,
-        createdAt: now.subtract(const Duration(days: 12)),
-      ),
-    ];
-
-    _badges = [
-      AchievementBadge(
-        id: 'b_001',
-        title: 'Penabung Pertama',
-        description: 'Berhasil menyisihkan uang ke dompet Tabungan.',
-        icon: '🌱',
-        unlocked: true,
-        unlockedAt: now.subtract(const Duration(days: 15)),
-      ),
-      AchievementBadge(
-        id: 'b_002',
-        title: 'Anak Dermawan',
-        description: 'Pernah berbagi dari dompet Berbagi.',
-        icon: '💝',
-        unlocked: true,
-        unlockedAt: now.subtract(const Duration(days: 3)),
-      ),
-      const AchievementBadge(
-        id: 'b_003',
-        title: 'Rajin Menuntaskan Misi',
-        description: 'Selesaikan 5 misi dengan persetujuan orang tua.',
-        icon: '🏆',
-        unlocked: false,
-      ),
-      const AchievementBadge(
-        id: 'b_004',
-        title: 'Pengusaha Cilik',
-        description: 'Mulai proyek cari uang pertamamu.',
-        icon: '🚀',
-        unlocked: true,
-      ),
-    ];
-
+    _children = [];
+    _balances = {};
+    _goals = [];
+    _transactions = [];
+    _tasks = [];
+    _projects = [];
+    _badges = [];
     _settings = const ParentSettings();
   }
 
@@ -376,6 +136,23 @@ class LocalKidsMoneyRepository implements KidsMoneyRepository {
     _children.add(child);
     _balances[child.id] = const WalletBalance();
     return child;
+  }
+
+  @override
+  Future<void> updateChild({
+    required String childId,
+    required String name,
+    required String age,
+    required String avatar,
+  }) async {
+    final idx = _children.indexWhere((c) => c.id == childId);
+    if (idx >= 0) {
+      _children[idx] = _children[idx].copyWith(
+        name: name,
+        age: age,
+        avatar: avatar,
+      );
+    }
   }
 
   @override
@@ -518,6 +295,20 @@ class SupabaseKidsMoneyRepository implements KidsMoneyRepository {
     final child = ChildProfile.fromMap(Map<String, dynamic>.from(inserted));
     await saveBalance(child.id, const WalletBalance());
     return child;
+  }
+
+  @override
+  Future<void> updateChild({
+    required String childId,
+    required String name,
+    required String age,
+    required String avatar,
+  }) async {
+    await client.from('children').update({
+      'name': name,
+      'age_group': age,
+      'avatar': avatar,
+    }).eq('id', childId);
   }
 
   @override

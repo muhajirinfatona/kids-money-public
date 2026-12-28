@@ -198,6 +198,30 @@ class AppState extends ChangeNotifier {
     return created;
   }
 
+  Future<void> updateChild({
+    required String childId,
+    required String name,
+    required String age,
+    required String avatar,
+  }) async {
+    final cleanName = name.trim();
+    await _repository.updateChild(
+      childId: childId,
+      name: cleanName,
+      age: age,
+      avatar: avatar,
+    );
+    final idx = children.indexWhere((c) => c.id == childId);
+    if (idx >= 0) {
+      children[idx] = children[idx].copyWith(
+        name: cleanName,
+        age: age,
+        avatar: avatar,
+      );
+      notifyListeners();
+    }
+  }
+
   /// Adds money to the selected child's wallet.
   /// When [autoSplit] is true (or [wallet] is null and `settings.autoSplitIncome`
   /// is enabled), splits the amount across Jajan/Tabungan/Berbagi using
@@ -564,6 +588,14 @@ class AppState extends ChangeNotifier {
     mode = UserMode.parent;
     parentTab = 0;
     childTab = 0;
+    children = [];
+    balances = {};
+    goals = [];
+    transactions = [];
+    tasks = [];
+    projects = [];
+    badges = [];
+    selectedChildId = '';
     notifyListeners();
   }
 

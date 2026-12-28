@@ -4,19 +4,25 @@ import 'package:image_picker/image_picker.dart';
 import '../../../application/app_state.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/figma_avatar.dart';
+import '../../../domain/models/kids_money_models.dart';
 import 'sheet_container.dart';
 
-Future<void> showAddChildSheet(BuildContext context) {
+Future<void> showAddChildSheet(
+  BuildContext context, {
+  ChildProfile? initialChild,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => const _AddChildSheet(),
+    builder: (_) => _AddChildSheet(initialChild: initialChild),
   );
 }
 
 class _AddChildSheet extends StatefulWidget {
-  const _AddChildSheet();
+  const _AddChildSheet({this.initialChild});
+
+  final ChildProfile? initialChild;
 
   @override
   State<_AddChildSheet> createState() => _AddChildSheetState();
@@ -39,6 +45,23 @@ class _AddChildSheetState extends State<_AddChildSheet> {
   String? _photoDataUri;
   String _selectedAge = _ageGroups[1];
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final child = widget.initialChild;
+    if (child != null) {
+      _nameController.text = child.name;
+      if (_ageGroups.contains(child.age)) {
+        _selectedAge = child.age;
+      }
+      if (child.avatar.startsWith('data:image/')) {
+        _photoDataUri = child.avatar;
+      } else {
+        _selectedAvatar = child.avatar;
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -77,17 +100,31 @@ class _AddChildSheetState extends State<_AddChildSheet> {
 
     final state = AppScope.of(context);
     final name = _nameController.text.trim();
-    await state.addChild(
-      name: name,
-      age: _selectedAge,
-      avatar: _photoDataUri ?? _selectedAvatar,
-    );
+    final initialChild = widget.initialChild;
+    if (initialChild != null) {
+      await state.updateChild(
+        childId: initialChild.id,
+        name: name,
+        age: _selectedAge,
+        avatar: _photoDataUri ?? _selectedAvatar,
+      );
+    } else {
+      await state.addChild(
+        name: name,
+        age: _selectedAge,
+        avatar: _photoDataUri ?? _selectedAvatar,
+      );
+    }
 
     if (!mounted) return;
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Profil $name ditambahkan'),
+        content: Text(
+          initialChild != null
+              ? 'Profil $name diperbarui'
+              : 'Profil $name ditambahkan',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -96,9 +133,10 @@ class _AddChildSheetState extends State<_AddChildSheet> {
   @override
   Widget build(BuildContext context) {
     final previewAvatar = _photoDataUri ?? _selectedAvatar;
+    final isEditing = widget.initialChild != null;
 
     return ParentSheetContainer(
-      title: 'Tambah profil anak',
+      title: isEditing ? 'Edit profil anak' : 'Tambah profil anak',
       child: Form(
         key: _formKey,
         child: Column(
@@ -222,7 +260,11 @@ class _AddChildSheetState extends State<_AddChildSheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _isSaving ? null : _submit,
-                child: Text(_isSaving ? 'Menyimpan...' : 'Simpan'),
+                child: Text(
+                  _isSaving
+                      ? 'Menyimpan...'
+                      : (isEditing ? 'Simpan perubahan' : 'Simpan'),
+                ),
               ),
             ),
           ],
